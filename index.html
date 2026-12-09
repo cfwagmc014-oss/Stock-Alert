@@ -95,7 +95,7 @@ thead th{background:#f1f2fd!important;color:#5d6290}
 </head>
 <body>
 <div class="shell"><nav class="side"><div class="av">📦</div>
-  <button id="vbS" class="on" title="สรุปภาพรวม">📊</button><button id="vbA" title="รายละเอียดแจ้งเตือน">🚨</button><button id="vbG" title="สต็อกค้าง / ขายช้า (Aging)">🧊</button>
+  <button id="vbS" class="on" title="สรุปภาพรวม">📊</button><button id="vbA" title="รายละเอียดแจ้งเตือน">🚨</button><button id="vbG" title="สต็อกค้าง / ขายช้า (Aging)">🧊</button><button id="vbE" title="ตารางของเข้า (ตามวันเข้า)">🚚</button>
   <span class="sp"></span><button id="sAcc" title="บัญชี">👤</button><div class="who" id="who"></div></nav><div class="main">
 <header>
   <div><h1>🚨 Stock Alert · Go Wholesale Rayong ST.14</h1>
@@ -168,6 +168,18 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div class="wrap"><table>
 <thead><tr><th><input type="checkbox" id="chkAll" title="เลือกทั้งหน้า"></th><th></th><th>SKU / สินค้า</th><th>ผู้ขาย</th><th>ระดับ</th><th style="text-align:right">Avail</th><th style="text-align:right">พอขาย</th><th style="text-align:right">ยอดขาย 30 วัน (฿)</th><th>ขายล่าสุด</th><th style="text-align:right">P/O On</th><th style="text-align:right">P/D On</th><th>สถานะ</th><th>PO / วันเข้า</th><th>ดำเนินการ</th></tr></thead>
 <tbody id="tb"></tbody></table><div class="more" id="more"></div></div>
+</div>
+<div id="vIn" style="display:none">
+<div class="filters">
+  <select id="eRange"><option value="all">ทุกวันเข้า</option><option value="over">เลยกำหนด</option><option value="0">วันนี้</option><option value="1">พรุ่งนี้</option><option value="7">ภายใน 7 วัน</option><option value="14">ภายใน 14 วัน</option></select>
+  <input type="date" id="eDate" title="เลือกวันเข้าเฉพาะวัน">
+  <input type="search" id="eq" placeholder="ค้นหา SKU / ชื่อสินค้า / ผู้ขาย / เลข PO">
+  <label><input type="checkbox" id="eTop"> เฉพาะ Top 1000</label>
+  <span class="sp"></span><button id="eCopy">⧉ คัดลอก (วางใน Excel)</button>
+</div>
+<div class="chips" id="eChips"></div>
+<div class="bar"><span class="sm" id="eCnt"></span></div>
+<div id="eBody"></div>
 </div>
 <div id="vAging" style="display:none">
 <div class="filters">
@@ -426,8 +438,53 @@ $('gCopy').onclick=async()=>{
   const txt=[head.join('\t'),...glist.slice(0,5000).map(r=>[dept(r),r.k,r.n,r.sn,r.o,r.a,r.w||0,Math.round(r.o*(r.w||0)),r.m||0,LSL(r.ls||99),r.p].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(txt);$('gCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('gCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}
 };
-function setView(v){$('vSum').style.display=v==='S'?'':'none';$('vAlert').style.display=v==='A'?'':'none';$('vAging').style.display=v==='G'?'':'none';['S','A','G'].forEach(x=>$('vb'+x).classList.toggle('on',v===x));try{location.hash=v}catch(e){}if(v==='G')gRender();else render();window.scrollTo(0,0)}
-$('vbS').onclick=()=>setView('S');$('vbA').onclick=()=>setView('A');$('vbG').onclick=()=>setView('G');
+
+/* ---------- Inbound (by ETA date) view ---------- */
+let EV='',EDATE='';
+const TH_D=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const dayDiff=ds=>Math.round((new Date(ds+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/864e5);
+let elist=[];
+function eCompute(){
+  const rg=$('eRange').value,q=$('eq').value.trim().toLowerCase(),tp=$('eTop').checked,byK={};DATA.forEach(r=>byK[r.k]=r);
+  const all=[];Object.entries(docs).forEach(([k,d])=>{const r=byK[k];if(!r||!d||d.s!=='po'||!d.eta)return;
+    if(tp&&!(r.rk>0))return;
+    const df=dayDiff(d.eta);
+    if(EDATE){if(d.eta!==EDATE)return}else if(rg==='over'){if(df>=0)return}else if(rg!=='all'){if(df<0||df>+rg)return}
+    if(q&&!(r.k+' '+r.n+' '+r.sn+' '+(d.po||'')).toLowerCase().includes(q))return;
+    all.push({r,d,df})});
+  const cc={'':all.length};DL.forEach(k=>cc[k]=0);all.forEach(x=>cc[dept(x.r)]++);
+  elist=(EV?all.filter(x=>dept(x.r)===EV):all).sort((a,b)=>a.d.eta.localeCompare(b.d.eta)||((b.r.rk>0)-(a.r.rk>0))||((b.r.m||0)-(a.r.m||0)));
+  return cc;
+}
+function eRender(){
+  const cc=eCompute();
+  $('eChips').innerHTML='<span class="lb">แผนก:</span>'+[''].concat(DL).map(k=>`<span class="chip ${EV===k?'on':''}" data-e="${esc(k)}">${k||'ทุกแผนก'}<b style="color:inherit">${cc[k]}</b></span>`).join('')+(EDATE?`<span class="chip on" data-eclr="1">วันที่ ${fmtD(EDATE)} ✕</span>`:'');
+  const stillOut=elist.filter(x=>x.r.a<=0).length,over=elist.filter(x=>x.df<0).length;
+  $('eCnt').textContent=`${elist.length.toLocaleString('th-TH')} รายการที่มีกำหนดเข้า · ยังหมดสต็อก ${stillOut} · เลยกำหนด ${over}`;
+  const g={};elist.forEach(x=>(g[x.d.eta]=g[x.d.eta]||[]).push(x));
+  const html=Object.keys(g).sort().map(ds=>{
+    const rows=g[ds],df=dayDiff(ds),dt=new Date(ds+'T00:00:00');
+    const tag=df<0?`<span class="pill p-over">เลยกำหนด ${-df} วัน</span>`:df===0?'<span class="pill p-conf">วันนี้</span>':df===1?'<span class="pill p-conf">พรุ่งนี้</span>':`<span class="pill p-conf">อีก ${df} วัน</span>`;
+    const body=rows.slice(0,200).map(({r,d})=>{const out=r.a<=0;
+      return `<tr><td><div class="nm">${r.rk?`<span class="pill p-top">Top ${r.rk}</span>`:''}${esc(r.n)}</div><div class="sm">${esc(r.k)} · ${esc(dept(r))}</div></td>
+      <td><div>${esc(r.sn)}</div><div class="sm">${esc(r.sc)}</div></td>
+      <td>${esc(d.po||'ไม่ระบุเลข PO')}${d.qty?`<div class="sm">${fmt(d.qty)} ${esc(r.u)}</div>`:''}${(d.h&&d.h.length>1)?`<div class="sm">เลื่อน ${d.h.length-1} ครั้ง</div>`:''}</td>
+      <td class="n"><b>${fmt(r.a)}</b> <span class="sm">${esc(r.u)}</span><div>${out?'<span class="pill p-out">ยังหมด</span>':'<span class="pill p-closed">มีของแล้ว</span>'}</div></td>
+      <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
+      <td class="sm">${esc(d.by||'')}${d.note?`<div>${esc(d.note)}</div>`:''}</td>
+      <td><div class="acts"><button data-a="po" data-k="${esc(r.k)}">เลื่อนวันเข้า</button><button data-a="close" data-k="${esc(r.k)}">รับของแล้ว</button></div></td></tr>`}).join('');
+    return `<div class="wrap" style="max-height:none;margin-bottom:14px"><div style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)"><b>${TH_D[dt.getDay()]} ${fmtD(ds)}</b>${tag}<span class="sm">${rows.length} รายการ · ยังหมดสต็อก ${rows.filter(x=>x.r.a<=0).length}</span></div>
+    <table style="min-width:900px"><thead><tr><th>SKU / สินค้า</th><th>ผู้ขาย</th><th>PO / จำนวน</th><th style="text-align:right">Avail ตอนนี้</th><th style="text-align:right">P/O On</th><th style="text-align:right">P/D On</th><th>ผู้ยืนยัน</th><th></th></tr></thead><tbody>${body}</tbody></table>${rows.length>200?`<div class="sm" style="padding:8px">แสดง 200 จาก ${rows.length} รายการ — กรองเพิ่มเพื่อดูที่เหลือ</div>`:''}</div>`}).join('');
+  $('eBody').innerHTML=html||'<div class="card" style="margin:0 20px" ><div class="sm" style="text-align:center;padding:30px">ไม่มีรายการที่มีกำหนดเข้าตามเงื่อนไข</div></div>';
+}
+$('eChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;if(c.dataset.eclr){EDATE='';$('eDate').value=''}else EV=c.dataset.e;eRender()};
+$('eRange').onchange=()=>{EDATE='';$('eDate').value='';eRender()};$('eDate').onchange=e=>{EDATE=e.target.value;eRender()};
+$('eq').oninput=eRender;$('eTop').onchange=eRender;
+$('eCopy').onclick=async()=>{const head=['วันเข้า','แผนก','SKU','ชื่อสินค้า','ผู้ขาย','เลขที่ PO','จำนวนสั่ง','Avail','ผู้ยืนยัน','หมายเหตุ'];
+  const txt=[head.join('\t'),...elist.slice(0,5000).map(({r,d})=>[d.eta,dept(r),r.k,r.n,r.sn,d.po||'',d.qty||'',r.a,d.by||'',(d.note||'').replace(/[\t\n]/g,' ')].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('eCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('eCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
+function setView(v){$('vSum').style.display=v==='S'?'':'none';$('vAlert').style.display=v==='A'?'':'none';$('vAging').style.display=v==='G'?'':'none';$('vIn').style.display=v==='E'?'':'none';['S','A','G','E'].forEach(x=>$('vb'+x).classList.toggle('on',v===x));try{location.hash=v}catch(e){}if(v==='G')gRender();else if(v==='E')eRender();else render();window.scrollTo(0,0)}
+$('vbS').onclick=()=>setView('S');$('vbA').onclick=()=>setView('A');$('vbG').onclick=()=>setView('G');$('vbE').onclick=()=>setView('E');
 
 /* ---------- Overview cards ---------- */
 let CM=new Date();CM.setDate(1);
@@ -453,7 +510,7 @@ function ovRender(){
   let cal=['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<b class="h">${x}</b>`).join('');
   for(let i=0;i<first;i++)cal+='<i></i>';
   for(let d=1;d<=dim;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const n=eta[ds];
-    const cls=n?(ds<td?'o':'e'):(ds===td?'t':'');cal+=`<i class="${cls}" ${n?`title="${n} รายการเข้า"`:''}><span>${d}</span></i>`;}
+    const cls=n?(ds<td?'o':'e'):(ds===td?'t':'');cal+=`<i class="${cls}" ${n?`title="${n} รายการเข้า" data-eta="${ds}" style="cursor:pointer"`:''}><span>${d}</span></i>`;}
   const R2=(p,c)=>{const r=34,C=2*Math.PI*r;return `<svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="${r}" fill="none" stroke="#eceefb" stroke-width="10"/><circle cx="48" cy="48" r="${r}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#2b2f4a">${p}%</text></svg>`};
   const dk=DL.filter(k=>dd[k].need+dd[k].wait+dd[k].over>0);const dmax=Math.max(1,...DL.map(k=>dd[k].need+dd[k].wait+dd[k].over));
   el.innerHTML=`
@@ -474,10 +531,11 @@ function ovRender(){
     <div class="sm" style="margin-top:6px">ยิ่งขายล่าสุดใกล้วันนี้ ยิ่งเร่งด่วน</div></div>
   <div class="card c4"><h3>เร่งด่วน: Top 1000 หมดสต็อก ยังไม่มีสถานะ PO <button id="ovAll" class="pri" style="padding:4px 14px">ดูรายละเอียดทั้งหมด →</button></h3>
     <div class="ul">${urg.map(r=>`<div class="ur"><span class="rk">Top ${r.rk}</span><span class="nm2">${esc(r.n)}<small>${esc(r.k)} · ${esc(dept(r))} · ${esc(r.sn)}</small></span><span class="ls">${r.ls===1?'ขายเมื่อวาน':esc(LSL(r.ls||99))}</span><b>฿${Math.round(r.m||0).toLocaleString('th-TH')}</b></div>`).join('')||'<div class="sm">ไม่มีรายการ 🎉</div>'}</div></div>`;
+  $('ovg').querySelectorAll('i[data-eta]').forEach(i=>i.onclick=()=>{EDATE=i.dataset.eta;EV='';$('eDate').value=EDATE;setView('E')});
   $('cPrev').onclick=()=>{CM.setMonth(CM.getMonth()-1);ovRender()};$('cNext').onclick=()=>{CM.setMonth(CM.getMonth()+1);ovRender()};
   $('ovGo').onclick=()=>{tab='need';$('lvl').value='';lim=100;setView('A')};$('ovAll').onclick=()=>{tab='all';lim=100;setView('A')};
 }
-{const _r=render;render=function(){_r();ovRender()}}
+{const _r=render;render=function(){_r();ovRender();if($('vIn')&&$('vIn').style.display!=='none')eRender()}}
 
 
 async function inflate(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
@@ -492,7 +550,7 @@ async function loadAll(){
 }
 async function refreshAlerts(){if(!AUTH||document.hidden)return;try{docs=(await api('alerts')).alerts||{};render()}catch(e){}}
 function enter(a){AUTH=a;$('lg').classList.remove('on');$('who').textContent=a.name;
-  loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
+  loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G'||h==='E')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
 $('lgF').onsubmit=async ev=>{ev.preventDefault();$('lgB').disabled=true;$('lgE').textContent='';
   try{const u=$('lgU').value.trim(),h=await chash(u,$('lgP').value);
     const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',username:u,hash:h})})).json();
