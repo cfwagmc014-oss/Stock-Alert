@@ -255,6 +255,7 @@ const dept=r=>DEPT[r.v]||'อื่นๆ';
 let DATA=[],docs={},tab='need',DV='',lim=100,sel=new Set(),dbh=null,list=[],dlgKeys=[],srcName='',META={};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>{if(!s)return'-';const[y,m,d]=s.split('-');return d+'/'+m+'/'+(+y+543)};
+const poTag=(r,d)=>{if(!r.e)return'';const df=d&&d.s==='po'&&d.eta&&d.eta!==r.e;return `<div class="sm" style="margin-top:3px">ตาม PO ${esc(r.pn||'')}: <b>${fmtD(r.e)}</b>${r.pq?' · '+fmt(r.pq)+' '+esc(r.u):''}${df?' <span class="pill p-over">ไม่ตรงกับที่ยืนยัน</span>':''}</div>`};
 const D_=()=>Math.max(1,+$('thr').value||7);
 /* days of cover from 30-day net sales */
 const cover=r=>r.a<=0?0:(r.q>0?r.a/(r.q/(META.days||30)):Infinity);
@@ -317,7 +318,7 @@ function render(){
     <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td>
     <td class="sm" style="white-space:nowrap">${r.ls===1?'<b style="color:#15803d">เมื่อวาน</b>':esc(LSL(r.ls||99))}</td>
     <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
-    <td><span class="pill p-${s}">${STL[s]}</span></td><td>${info}</td><td><div class="acts">${act}</div></td></tr>`;}).join(''):`<tr><td colspan="13" class="empty">ไม่มีรายการในแท็บนี้ 🎉</td></tr>`;
+    <td><span class="pill p-${s}">${STL[s]}</span></td><td>${info}${poTag(r,d)}</td><td><div class="acts">${act}</div></td></tr>`;}).join(''):`<tr><td colspan="13" class="empty">ไม่มีรายการในแท็บนี้ 🎉</td></tr>`;
   $('more').innerHTML=list.length>lim?`<button id="btnMore">แสดงเพิ่ม (เหลืออีก ${(list.length-lim).toLocaleString('th-TH')})</button>`:'';
   const risk=list.reduce((a,x)=>a+(x.r.m||0),0);
   $('cnt').textContent=`แสดง ${rows.length.toLocaleString('th-TH')} จาก ${list.length.toLocaleString('th-TH')} รายการ · ยอดขาย 30 วันของรายการเหล่านี้ ฿${Math.round(risk).toLocaleString('th-TH')}`;
@@ -344,7 +345,7 @@ function openDlg(keys){
   $('dTitle').textContent=one?(d.s==='po'?'แก้ไข / เลื่อนวันเข้า':'ยืนยันเปิด PO'):`ยืนยัน PO ${keys.length} รายการ`;
   $('dSub').textContent=one?`${r.k} · ${r.n}`:'ใช้เลข PO และวันเข้าเดียวกันกับทุกรายการที่เลือก';
   $('qtyBox').style.display=one?'':'none';
-  $('fPo').value=one?(d.po||''):'';$('fQty').value=one?(d.qty||''):'';$('fEta').value=one?(d.eta||''):'';
+  $('fPo').value=one?(d.po||r.pn||''):'';$('fQty').value=one?(d.qty||''):'';$('fEta').value=one?(d.eta||(r.e&&r.e>=todayStr()?r.e:'')):'';
   $('fEta').min=todayStr();$('fNote').value=one?(d.note||''):'';
   $('fBy').value=(AUTH&&AUTH.name)||''
   $('dDel').style.display=one&&d.s==='po'?'':'none';$('dErr').textContent='';$('ov').classList.add('on');
@@ -459,7 +460,8 @@ const dayDiff=ds=>Math.round((new Date(ds+'T00:00:00')-new Date(todayStr()+'T00:
 let elist=[];
 function eCompute(){
   const rg=$('eRange').value,q=$('eq').value.trim().toLowerCase(),tp=$('eTop').checked,byK={};DATA.forEach(r=>byK[r.k]=r);
-  const all=[];Object.entries(docs).forEach(([k,d])=>{const r=byK[k];if(!r||!d||d.s!=='po'||!d.eta)return;
+  const all=[];DATA.forEach(r=>{const d0=docs[r.k]||{};const has=d0.s==='po'&&d0.eta;if(!has&&!r.e)return;
+    const d=has?d0:{s:'sys',eta:r.e,po:r.pn,qty:r.pq,by:'ตามใบ PO ในระบบ'};
     if(tp&&!(r.rk>0))return;
     const df=dayDiff(d.eta);
     if(EDATE){if(d.eta!==EDATE)return}else if(rg==='over'){if(df>=0)return}else if(rg!=='all'){if(df<0||df>+rg)return}
@@ -484,8 +486,8 @@ function eRender(){
       <td>${esc(d.po||'ไม่ระบุเลข PO')}${d.qty?`<div class="sm">${fmt(d.qty)} ${esc(r.u)}</div>`:''}${(d.h&&d.h.length>1)?`<div class="sm">เลื่อน ${d.h.length-1} ครั้ง</div>`:''}</td>
       <td class="n"><b>${fmt(r.a)}</b> <span class="sm">${esc(r.u)}</span><div>${out?'<span class="pill p-out">ยังหมด</span>':'<span class="pill p-closed">มีของแล้ว</span>'}</div></td>
       <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
-      <td class="sm">${esc(d.by||'')}${d.note?`<div>${esc(d.note)}</div>`:''}</td>
-      <td><div class="acts"><button data-a="po" data-k="${esc(r.k)}">เลื่อนวันเข้า</button><button data-a="close" data-k="${esc(r.k)}">รับของแล้ว</button></div></td></tr>`}).join('');
+      <td class="sm">${d.s==='sys'?'<span class="pill p-conf">ตาม PO</span>':esc(d.by||'')}${d.note?`<div>${esc(d.note)}</div>`:''}</td>
+      <td>${d.s==='po'?`<div class="acts"><button data-a="po" data-k="${esc(r.k)}">เลื่อนวันเข้า</button><button data-a="close" data-k="${esc(r.k)}">รับของแล้ว</button></div>`:`<div class="acts"><button class="pri" data-a="po" data-k="${esc(r.k)}">ยืนยันวันเข้า</button></div>`}${d.s==='po'&&r.e&&r.e!==d.eta?`<div class="sm">PO: ${fmtD(r.e)} <span class="pill p-over">ไม่ตรง</span></div>`:''}</td></tr>`}).join('');
     return `<div class="wrap" style="max-height:none;margin-bottom:14px"><div style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)"><b>${TH_D[dt.getDay()]} ${fmtD(ds)}</b>${tag}<span class="sm">${rows.length} รายการ · ยังหมดสต็อก ${rows.filter(x=>x.r.a<=0).length}</span></div>
     <table style="min-width:900px"><thead><tr><th>SKU / สินค้า</th><th>ผู้ขาย</th><th>PO / จำนวน</th><th style="text-align:right">Avail ตอนนี้</th><th style="text-align:right">P/O On</th><th style="text-align:right">P/D On</th><th>ผู้ยืนยัน</th><th></th></tr></thead><tbody>${body}</tbody></table>${rows.length>200?`<div class="sm" style="padding:8px">แสดง 200 จาก ${rows.length} รายการ — กรองเพิ่มเพื่อดูที่เหลือ</div>`:''}</div>`}).join('');
   $('eBody').innerHTML=html||'<div class="card" style="margin:0 20px" ><div class="sm" style="text-align:center;padding:30px">ไม่มีรายการที่มีกำหนดเข้าตามเงื่อนไข</div></div>';
@@ -528,7 +530,7 @@ function kRender(){
     <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSL(r.ls||99))}</td>
     <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
     <td><span class="pill ${l==='out'?'p-out':l==='low'?'p-low':'p-closed'}">${l==='out'?'หมด':l==='low'?'ใกล้หมด':'ปกติ'}</span></td>
-    <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:'-'}</td></tr>`}).join('')||'<tr><td colspan="12" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
+    <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:(r.e?`<b>${fmtD(r.e)}</b><div>${esc(r.pn||'')} (PO)</div>`:'-')}${d.s==='po'&&r.e&&r.e!==d.eta?`<div><span class="pill p-over">PO ${fmtD(r.e)}</span></div>`:''}</td></tr>`}).join('')||'<tr><td colspan="12" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
   $('kMore').innerHTML=klist.length>klim?`<button id="kMoreB">แสดงเพิ่ม (เหลือ ${(klist.length-klim).toLocaleString('th-TH')})</button>`:'';
   const b=$('kMoreB');if(b)b.onclick=()=>{klim+=200;kRender()};
 }
@@ -558,8 +560,9 @@ function ovRender(){
   top.filter(r=>r.a<=0).forEach(r=>{const i=B.findIndex(b=>b[0]===(r.ls||99));if(i>=0)bc[i]++});
   const bm=Math.max(1,...bc);
   const urg=top.filter(r=>r.a<=0&&!(docs[r.k]&&(docs[r.k].s==='po'||docs[r.k].s==='closed'))).sort((a,b)=>b.m-a.m).slice(0,8);
+  const chk={nopo:0,diff:0,po:0,min:''};top.forEach(r=>{const d=docs[r.k];if(r.a<=0){if(r.e){chk.po++;if(!chk.min||r.e<chk.min)chk.min=r.e}else if(!(d&&d.s==='po'))chk.nopo++}if(d&&d.s==='po'&&r.e&&d.eta&&d.eta!==r.e)chk.diff++});
   // calendar
-  const eta={};Object.entries(docs).forEach(([k,d])=>{if(d&&d.s==='po'&&d.eta){eta[d.eta]=(eta[d.eta]||0)+1}});
+  const eta={};DATA.forEach(r=>{const d=docs[r.k];const e=(d&&d.s==='po'&&d.eta)||r.e;if(e)eta[e]=(eta[e]||0)+1});
   const y=CM.getFullYear(),m=CM.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),td=todayStr();
   let cal=['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<b class="h">${x}</b>`).join('');
   for(let i=0;i<first;i++)cal+='<i></i>';
@@ -583,6 +586,10 @@ function ovRender(){
   <div class="card c2"><h3>Top 1000 ที่หมดสต็อก — ขายล่าสุดเมื่อไร</h3>
     <div class="vbars">${B.map((b,i)=>`<div class="c"><span class="v">${bc[i]}</span><div class="b" style="height:${bc[i]/bm*100}%;min-height:${bc[i]?4:0}px"></div><span style="margin-top:5px">${b[1]}</span></div>`).join('')}</div>
     <div class="sm" style="margin-top:6px">ยิ่งขายล่าสุดใกล้วันนี้ ยิ่งเร่งด่วน</div></div>
+  <div class="card c2"><h3>ตรวจวันเข้า (เทียบใบ PO ใน CHGMerch) <span class="sm">Top 1000</span></h3>
+    <div class="kpi"><span class="ar" style="color:var(--red)">!</span><div><b>${chk.nopo}</b><small>หมดสต็อกและไม่มี PO เปิดอยู่</small></div></div>
+    <div class="kpi"><span class="ar" style="color:var(--org)">≠</span><div><b>${chk.diff}</b><small>วันเข้าที่แผนกยืนยัน ไม่ตรงกับ PO</small></div></div>
+    <div class="kpi"><span class="ar" style="color:var(--pri)">✓</span><div><b>${chk.po}</b><small>หมดสต็อก แต่มี PO กำลังเข้า (เร็วสุด ${chk.min?fmtD(chk.min):'-'})</small></div></div></div>
   <div class="card c4"><h3>เร่งด่วน: Top 1000 หมดสต็อก ยังไม่มีสถานะ PO <button id="ovAll" class="pri" style="padding:4px 14px">ดูรายละเอียดทั้งหมด →</button></h3>
     <div class="ul">${urg.map(r=>`<div class="ur"><span class="rk">Top ${r.rk}</span><span class="nm2">${esc(r.n)}<small>${esc(r.k)} · ${esc(dept(r))} · ${esc(r.sn)}</small></span><span class="ls">${r.ls===1?'ขายเมื่อวาน':esc(LSL(r.ls||99))}</span><b>฿${Math.round(r.m||0).toLocaleString('th-TH')}</b></div>`).join('')||'<div class="sm">ไม่มีรายการ 🎉</div>'}</div></div>`;
   $('ovg').querySelectorAll('i[data-eta]').forEach(i=>i.onclick=()=>{EDATE=i.dataset.eta;EV='';$('eDate').value=EDATE;setView('E')});
