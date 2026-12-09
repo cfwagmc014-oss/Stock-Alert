@@ -135,6 +135,7 @@ thead th{background:#f1f2fd!important;color:#5d6290}
   <label>ใกล้หมด = พอขายไม่ถึง <input type="number" id="thr" value="7" min="1" step="1"> วัน</label>
   <label><input type="checkbox" id="top" checked> เฉพาะ Top 1000 ขายดี</label>
   <label><input type="checkbox" id="nosale"> รวมสินค้าไม่มียอดขาย 30 วัน</label>
+  <select id="pof" title="กรองตามใบ PO ที่มีกำหนดเข้า"><option value="">PO: ทั้งหมด</option><option value="has">มี PO กำหนดเข้า</option><option value="soon">PO เข้าภายใน 7 วัน</option><option value="over">PO เลยกำหนดแล้ว</option><option value="none">ไม่มี PO กำหนดเข้า</option></select>
   <select id="lsf" title="กรองตามวันที่ขายล่าสุด"><option value="">ขายล่าสุด: ทั้งหมด</option><option value="3">ขายภายใน 3 วัน (ยังขายอยู่)</option><option value="7">ขายภายใน 7 วัน</option><option value="14">ขายภายใน 14 วัน</option><option value="30">ขายภายใน 30 วัน</option><option value="99">ไม่ขายเกิน 30 วัน</option></select>
   <label><input type="checkbox" id="star"> ★ เฉพาะที่ติดดาว</label>
 </div>
@@ -184,7 +185,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div id="vStk" style="display:none">
 <div class="filters">
   <input type="search" id="kq" placeholder="ค้นหา SKU / ชื่อสินค้า / ยี่ห้อ / ผู้ขาย / กลุ่มสินค้า" autocomplete="off">
-  <select id="kSt"><option value="">ทุกสถานะสต็อก</option><option value="out">หมด (Avail ≤ 0)</option><option value="low">ใกล้หมด</option><option value="ok">ปกติ</option><option value="old">ค้างสต็อก (ไม่ขายเกิน 14 วัน)</option><option value="inc">มี PO/ของกำลังเข้า</option></select>
+  <select id="kSt"><option value="">ทุกสถานะสต็อก</option><option value="out">หมด (Avail ≤ 0)</option><option value="low">ใกล้หมด</option><option value="ok">ปกติ</option><option value="old">ค้างสต็อก (ไม่ขายเกิน 14 วัน)</option><option value="inc">มี PO/ของกำลังเข้า</option><option value="po">มี PO กำหนดเข้า (ตามใบ PO)</option><option value="po7">PO เข้าภายใน 7 วัน</option><option value="poo">PO เลยกำหนดแล้ว</option><option value="nopo">ไม่มี PO กำหนดเข้า</option></select>
   <select id="kSo"><option value="m">เรียง: ยอดขาย 30 วัน</option><option value="c">เรียง: พอขายน้อยสุด</option><option value="a">เรียง: Avail น้อยสุด</option><option value="o">เรียง: OH มากสุด</option><option value="n">เรียง: ชื่อสินค้า</option></select>
   <label><input type="checkbox" id="kTop"> เฉพาะ Top 1000</label>
   <span class="sp"></span><button id="kCopy">⧉ คัดลอก (วางใน Excel)</button>
@@ -277,6 +278,7 @@ function baseRows(){
   const q=$('q').value.trim().toLowerCase(),top=$('top').checked,st=$('star').checked;
   return DATA.filter(r=>{
     if(top&&!(r.rk>0))return false;
+    const pf=$('pof').value;if(pf){const e=r.e||'';if(pf==='none'){if(e)return false}else{if(!e)return false;const df=dayDiff(e);if(pf==='soon'&&(df<0||df>7))return false;if(pf==='over'&&df>=0)return false}}
     const lf=$('lsf').value;if(lf){const x=r.ls||99;if(lf==='99'?x!==99:x>+lf)return false;}
     if(st&&!(docs[r.k]&&docs[r.k].star))return false;
     if(q&&!(r.k+' '+r.n+' '+r.b+' '+r.sn+' '+r.sc+' '+r.c+' '+dept(r)).toLowerCase().includes(q))return false;
@@ -393,7 +395,7 @@ $('chkAll').onchange=e=>{list.slice(0,lim).forEach(x=>{if(ACT.includes(x.s))e.ta
 $('btnAllF').onclick=()=>{list.forEach(x=>{if(ACT.includes(x.s))sel.add(x.r.k)});render()};
 $('btnClr').onclick=()=>{sel.clear();$('chkAll').checked=false;render()};
 $('btnBulk').onclick=()=>{if(sel.size>400&&!confirm('เลือก '+sel.size+' รายการ ต้องใช้เวลาบันทึกสักครู่ ต้องการดำเนินการต่อหรือไม่?'))return;openDlg([...sel])};
-['q','lvl','thr','top','nosale','star','lsf'].forEach(id=>$(id).addEventListener(id==='q'||id==='thr'?'input':'change',()=>{lim=100;render()}));
+['q','lvl','thr','top','nosale','star','lsf','pof'].forEach(id=>$(id).addEventListener(id==='q'||id==='thr'?'input':'change',()=>{lim=100;render()}));
 $('btnCopy').onclick=async()=>{
   const head=['แผนก','Top','SKU','ชื่อสินค้า','ผู้ขาย','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','เลขที่ PO','วันเข้า','ผู้ยืนยัน'];
   const rows=list.slice(0,3000).map(({r,s})=>{const d=docs[r.k]||{},c=cover(r);return[dept(r),r.rk||'',r.k,r.n,r.sn,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,STL[s],d.po||'',d.eta||'',d.by||''].join('\t')});
@@ -510,6 +512,10 @@ function kCompute(){
     if(st==='out'||st==='low'||st==='ok'){if(kLvl(r)!==st)return false}
     else if(st==='old'){if(!(r.o>0&&(r.ls||99)>14))return false}
     else if(st==='inc'){if(!(r.p+r.d+r.t>0))return false}
+    else if(st==='po'){if(!r.e)return false}
+    else if(st==='po7'){if(!r.e)return false;const df=dayDiff(r.e);if(df<0||df>7)return false}
+    else if(st==='poo'){if(!r.e||dayDiff(r.e)>=0)return false}
+    else if(st==='nopo'){if(r.e)return false}
     return true});
   const cc={'':base.length};DL.forEach(k=>cc[k]=0);base.forEach(r=>cc[dept(r)]++);
   const cv=r=>{const c=cover(r);return Number.isFinite(c)?c:1e9};
