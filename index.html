@@ -95,7 +95,7 @@ thead th{background:#f1f2fd!important;color:#5d6290}
 </head>
 <body>
 <div class="shell"><nav class="side"><div class="av">📦</div>
-  <button id="vbS" class="on" title="สรุปภาพรวม">📊</button><button id="vbA" title="รายละเอียดแจ้งเตือน">🚨</button><button id="vbG" title="สต็อกค้าง / ขายช้า (Aging)">🧊</button><button id="vbE" title="ตารางของเข้า (ตามวันเข้า)">🚚</button>
+  <button id="vbS" class="on" title="สรุปภาพรวม">📊</button><button id="vbA" title="รายละเอียดแจ้งเตือน">🚨</button><button id="vbG" title="สต็อกค้าง / ขายช้า (Aging)">🧊</button><button id="vbK" title="เช็คสต็อกรายสินค้า">🔎</button><button id="vbE" title="ตารางของเข้า (ตามวันเข้า)">🚚</button>
   <span class="sp"></span><button id="sAcc" title="บัญชี">👤</button><div class="who" id="who"></div></nav><div class="main">
 <header>
   <div><h1>🚨 Stock Alert · Go Wholesale Rayong ST.14</h1>
@@ -180,6 +180,19 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div class="chips" id="eChips"></div>
 <div class="bar"><span class="sm" id="eCnt"></span></div>
 <div id="eBody"></div>
+</div>
+<div id="vStk" style="display:none">
+<div class="filters">
+  <input type="search" id="kq" placeholder="ค้นหา SKU / ชื่อสินค้า / ยี่ห้อ / ผู้ขาย / กลุ่มสินค้า" autocomplete="off">
+  <select id="kSt"><option value="">ทุกสถานะสต็อก</option><option value="out">หมด (Avail ≤ 0)</option><option value="low">ใกล้หมด</option><option value="ok">ปกติ</option><option value="old">ค้างสต็อก (ไม่ขายเกิน 14 วัน)</option><option value="inc">มี PO/ของกำลังเข้า</option></select>
+  <select id="kSo"><option value="m">เรียง: ยอดขาย 30 วัน</option><option value="c">เรียง: พอขายน้อยสุด</option><option value="a">เรียง: Avail น้อยสุด</option><option value="o">เรียง: OH มากสุด</option><option value="n">เรียง: ชื่อสินค้า</option></select>
+  <label><input type="checkbox" id="kTop"> เฉพาะ Top 1000</label>
+  <span class="sp"></span><button id="kCopy">⧉ คัดลอก (วางใน Excel)</button>
+</div>
+<div class="chips" id="kChips"></div>
+<div class="bar"><span class="sm" id="kCnt"></span></div>
+<div class="wrap"><table style="min-width:1000px"><thead><tr><th>SKU / สินค้า</th><th>ผู้ขาย</th><th>แผนก</th><th style="text-align:right">OH</th><th style="text-align:right">Avail</th><th style="text-align:right">พอขาย</th><th style="text-align:right">ยอดขาย 30 วัน (฿)</th><th>ขายล่าสุด</th><th style="text-align:right">P/O On</th><th style="text-align:right">P/D On</th><th>สถานะ</th><th>วันเข้า</th></tr></thead>
+<tbody id="kTb"></tbody></table><div class="more" id="kMore"></div></div>
 </div>
 <div id="vAging" style="display:none">
 <div class="filters">
@@ -483,8 +496,49 @@ $('eq').oninput=eRender;$('eTop').onchange=eRender;
 $('eCopy').onclick=async()=>{const head=['วันเข้า','แผนก','SKU','ชื่อสินค้า','ผู้ขาย','เลขที่ PO','จำนวนสั่ง','Avail','ผู้ยืนยัน','หมายเหตุ'];
   const txt=[head.join('\t'),...elist.slice(0,5000).map(({r,d})=>[d.eta,dept(r),r.k,r.n,r.sn,d.po||'',d.qty||'',r.a,d.by||'',(d.note||'').replace(/[\t\n]/g,' ')].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(txt);$('eCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('eCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
-function setView(v){$('vSum').style.display=v==='S'?'':'none';$('vAlert').style.display=v==='A'?'':'none';$('vAging').style.display=v==='G'?'':'none';$('vIn').style.display=v==='E'?'':'none';['S','A','G','E'].forEach(x=>$('vb'+x).classList.toggle('on',v===x));try{location.hash=v}catch(e){}if(v==='G')gRender();else if(v==='E')eRender();else render();window.scrollTo(0,0)}
-$('vbS').onclick=()=>setView('S');$('vbA').onclick=()=>setView('A');$('vbG').onclick=()=>setView('G');$('vbE').onclick=()=>setView('E');
+
+/* ---------- Stock check view ---------- */
+let KV='',klim=100,klist=[];
+const kLvl=r=>r.a<=0?'out':(r.q>0&&cover(r)<=D_()?'low':'ok');
+function kCompute(){
+  const q=$('kq').value.trim().toLowerCase(),st=$('kSt').value,tp=$('kTop').checked,so=$('kSo').value;
+  const base=DATA.filter(r=>{
+    if(tp&&!(r.rk>0))return false;
+    if(q&&!(r.k+' '+r.n+' '+r.b+' '+r.sn+' '+r.sc+' '+r.c).toLowerCase().includes(q))return false;
+    if(st==='out'||st==='low'||st==='ok'){if(kLvl(r)!==st)return false}
+    else if(st==='old'){if(!(r.o>0&&(r.ls||99)>14))return false}
+    else if(st==='inc'){if(!(r.p+r.d+r.t>0))return false}
+    return true});
+  const cc={'':base.length};DL.forEach(k=>cc[k]=0);base.forEach(r=>cc[dept(r)]++);
+  const cv=r=>{const c=cover(r);return Number.isFinite(c)?c:1e9};
+  const f={m:(a,b)=>(b.m||0)-(a.m||0),c:(a,b)=>cv(a)-cv(b)||(b.m||0)-(a.m||0),a:(a,b)=>a.a-b.a||(b.m||0)-(a.m||0),o:(a,b)=>b.o-a.o,n:(a,b)=>String(a.n).localeCompare(String(b.n),'th')}[so];
+  klist=(KV?base.filter(r=>dept(r)===KV):base).slice().sort(f);return cc;
+}
+function kRender(){
+  const cc=kCompute();
+  $('kChips').innerHTML='<span class="lb">แผนก:</span>'+[''].concat(DL).map(k=>`<span class="chip ${KV===k?'on':''}" data-k2="${esc(k)}">${k||'ทุกแผนก'}<b style="color:inherit">${cc[k]}</b></span>`).join('');
+  const n=(f)=>klist.filter(f).length;
+  $('kCnt').textContent=`${klist.length.toLocaleString('th-TH')} รายการ · หมด ${n(r=>r.a<=0)} · ใกล้หมด ${n(r=>kLvl(r)==='low')} · ปกติ ${n(r=>kLvl(r)==='ok')}`;
+  const rows=klist.slice(0,klim);
+  $('kTb').innerHTML=rows.map(r=>{const c=cover(r),l=kLvl(r),d=docs[r.k]||{};
+    return `<tr><td><div class="nm">${r.rk?`<span class="pill p-top">Top ${r.rk}</span>`:''}${esc(r.n)}</div><div class="sm">${esc(r.k)} · ${esc(r.b)} · ${esc(r.c)}</div></td>
+    <td><div>${esc(r.sn)}</div><div class="sm">${esc(r.sc)}</div></td><td>${esc(dept(r))}</td>
+    <td class="n">${fmt(r.o)} <span class="sm">${esc(r.u)}</span></td><td class="n"><b>${fmt(r.a)}</b></td>
+    <td class="n">${r.q>0?(r.a<=0?'0 วัน':Number.isFinite(c)?fmt(c)+' วัน':'-'):'<span class="sm">ไม่มียอดขาย</span>'}</td>
+    <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSL(r.ls||99))}</td>
+    <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
+    <td><span class="pill ${l==='out'?'p-out':l==='low'?'p-low':'p-closed'}">${l==='out'?'หมด':l==='low'?'ใกล้หมด':'ปกติ'}</span></td>
+    <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:'-'}</td></tr>`}).join('')||'<tr><td colspan="12" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
+  $('kMore').innerHTML=klist.length>klim?`<button id="kMoreB">แสดงเพิ่ม (เหลือ ${(klist.length-klim).toLocaleString('th-TH')})</button>`:'';
+  const b=$('kMoreB');if(b)b.onclick=()=>{klim+=200;kRender()};
+}
+$('kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;KV=c.dataset.k2;klim=100;kRender()};
+['kq','kSt','kSo','kTop'].forEach(id=>$(id).addEventListener(id==='kq'?'input':'change',()=>{klim=100;kRender()}));
+$('kCopy').onclick=async()=>{const head=['แผนก','SKU','ชื่อสินค้า','ผู้ขาย','OH','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','วันเข้า'];
+  const txt=[head.join('\t'),...klist.slice(0,5000).map(r=>{const c=cover(r),d=docs[r.k]||{};return[dept(r),r.k,r.n,r.sn,r.o,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,{out:'หมด',low:'ใกล้หมด',ok:'ปกติ'}[kLvl(r)],d.s==='po'?d.eta||'':''].join('\t')})].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('kCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('kCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
+function setView(v){$('vSum').style.display=v==='S'?'':'none';$('vAlert').style.display=v==='A'?'':'none';$('vAging').style.display=v==='G'?'':'none';$('vIn').style.display=v==='E'?'':'none';$('vStk').style.display=v==='K'?'':'none';['S','A','G','E','K'].forEach(x=>$('vb'+x).classList.toggle('on',v===x));try{location.hash=v}catch(e){}if(v==='G')gRender();else if(v==='E')eRender();else if(v==='K')kRender();else render();window.scrollTo(0,0)}
+$('vbS').onclick=()=>setView('S');$('vbA').onclick=()=>setView('A');$('vbG').onclick=()=>setView('G');$('vbE').onclick=()=>setView('E');$('vbK').onclick=()=>setView('K');
 
 /* ---------- Overview cards ---------- */
 let CM=new Date();CM.setDate(1);
@@ -550,7 +604,7 @@ async function loadAll(){
 }
 async function refreshAlerts(){if(!AUTH||document.hidden)return;try{docs=(await api('alerts')).alerts||{};render()}catch(e){}}
 function enter(a){AUTH=a;$('lg').classList.remove('on');$('who').textContent=a.name;
-  loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G'||h==='E')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
+  loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G'||h==='E'||h==='K')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
 $('lgF').onsubmit=async ev=>{ev.preventDefault();$('lgB').disabled=true;$('lgE').textContent='';
   try{const u=$('lgU').value.trim(),h=await chash(u,$('lgP').value);
     const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',username:u,hash:h})})).json();
