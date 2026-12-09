@@ -36,6 +36,12 @@ body{background:linear-gradient(135deg,#b4c2f4,#d2d9f8);padding:18px;min-height:
 .side button{width:42px;height:42px;border-radius:12px;border:0;background:transparent;color:#fff;font-size:19px;padding:0;opacity:.75}
 .side button:hover{opacity:1;background:rgba(255,255,255,.14)}
 .side button.on{background:#fff;color:#5a54d6;opacity:1}
+.side button{position:relative;width:60px;height:auto;min-height:46px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.side button .ic{font-size:19px;line-height:1.1}.side button .lb{font-size:10px;line-height:1.1;white-space:nowrap}
+.side button::after{content:attr(data-t);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#2b2a4a;color:#fff;font-size:13px;padding:5px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:99;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.side button:hover::after{opacity:1}
+.side .av{}
+
 .side .sp{flex:1}
 .main{flex:1;min-width:0;padding:6px 0 20px}
 header{padding:18px 22px 10px}
@@ -81,7 +87,7 @@ thead th{background:#f1f2fd!important;color:#5d6290}
 .hb{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;margin:7px 0;font-size:12px}
 .hb .s{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#eceefb}
 @media(max-width:1100px){.ovg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.ovg{grid-template-columns:1fr}.c2{grid-column:auto}.side{width:52px}body{padding:6px}}
+@media(max-width:640px){.ovg{grid-template-columns:1fr}.c2{grid-column:auto}.side{width:58px}body{padding:6px}}
 </style>
 <style>
 #lg{position:fixed;inset:0;background:linear-gradient(135deg,#b4c2f4,#d2d9f8);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -95,8 +101,8 @@ thead th{background:#f1f2fd!important;color:#5d6290}
 </head>
 <body>
 <div class="shell"><nav class="side"><div class="av">📦</div>
-  <button id="vbS" class="on" title="สรุปภาพรวม">📊</button><button id="vbA" title="รายละเอียดแจ้งเตือน">🚨</button><button id="vbG" title="สต็อกค้าง / ขายช้า (Aging)">🧊</button><button id="vbK" title="เช็คสต็อกรายสินค้า">🔎</button><button id="vbE" title="ตารางของเข้า (ตามวันเข้า)">🚚</button>
-  <span class="sp"></span><button id="sAcc" title="บัญชี">👤</button><div class="who" id="who"></div></nav><div class="main">
+  <button id="vbS" class="on" data-t="สรุปภาพรวม" aria-label="สรุปภาพรวม"><span class="ic">📊</span><span class="lb">สรุป</span></button><button id="vbA" data-t="รายละเอียดแจ้งเตือน" aria-label="รายละเอียดแจ้งเตือน"><span class="ic">🚨</span><span class="lb">แจ้งเตือน</span></button><button id="vbG" data-t="สต็อกค้าง / ขายช้า (Aging)" aria-label="สต็อกค้าง / ขายช้า (Aging)"><span class="ic">🧊</span><span class="lb">ค้างสต็อก</span></button><button id="vbK" data-t="เช็คสต็อกรายสินค้า" aria-label="เช็คสต็อกรายสินค้า"><span class="ic">🔎</span><span class="lb">เช็คสต็อก</span></button><button id="vbE" data-t="ตารางของเข้า (ตามวันเข้า)" aria-label="ตารางของเข้า (ตามวันเข้า)"><span class="ic">🚚</span><span class="lb">ของเข้า</span></button>
+  <span class="sp"></span><button id="sAcc" data-t="บัญชี" aria-label="บัญชี"><span class="ic">👤</span><span class="lb">บัญชี</span></button><div class="who" id="who"></div></nav><div class="main">
 <header>
   <div><h1>🚨 Stock Alert · Go Wholesale Rayong ST.14</h1>
   <div class="sub" id="meta">กำลังโหลดข้อมูล…</div></div>
