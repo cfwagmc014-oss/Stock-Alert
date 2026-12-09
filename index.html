@@ -613,13 +613,35 @@ function ovRender(){
 
 async function inflate(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
   const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
-async function loadAll(){
-  $('meta').textContent='กำลังโหลดข้อมูล…';
-  const [dj,aj]=await Promise.all([
-    api(window.DecompressionStream?'data':'dataPlain'),api('alerts')]);
-  const bundle=dj.gz?await inflate(dj.gz):dj.bundle;
-  DATA=bundle.rows;META=bundle.meta||{};docs=aj.alerts||{};
-  setMeta();render();if($('vAging').style.display!=='none')gRender();
+function sanity(b){const is=[];const rows=b&&b.rows;
+  if(!Array.isArray(rows)){return['รูปแบบข้อมูลไม่ถูกต้อง']}
+  if(rows.length<10000)is.push('จำนวนสินค้าน้อยผิดปกติ ('+rows.length.toLocaleString('th-TH')+')');
+  const known=rows.filter(r=>dept(r)!=='อื่นๆ').length;
+  if(rows.length&&known/rows.length<0.6)is.push('แบ่งแผนกไม่สำเร็จ');
+  const bad=rows.filter(r=>!r||!r.k||!isFinite(+r.o)||!isFinite(+r.a)).length;
+  if(bad>0)is.push('ข้อมูลสต็อกไม่ครบ '+bad+' แถว');
+  if(rows.filter(r=>r.rk>0).length<300)is.push('ไม่พบอันดับ Top 1000');
+  return is}
+function staleMsg(){const m=/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)/.exec(META.stock||'');if(!m)return'';
+  const t=new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5]),h=(Date.now()-t)/36e5,hr=new Date().getHours();
+  return h>((hr>=7&&hr<22)?4:14)?`ข้อมูลสต็อกไม่ได้อัปเดตมา ${Math.floor(h)} ชั่วโมง (ล่าสุด ${META.stock}) — ตัวเลขอาจไม่ตรงปัจจุบัน`:''}
+function showBanner(){const m=[BANNER_ISSUE,staleMsg()].filter(Boolean).join(' · ');$('banner').style.display=m?'block':'none';$('banner').textContent=m}
+let BANNER_ISSUE='',LOADING=false;
+async function loadAll(quiet){
+  if(LOADING)return;LOADING=true;
+  try{
+    if(!quiet)$('meta').textContent='กำลังโหลดข้อมูล…';
+    const [dj,aj]=await Promise.all([
+      api(window.DecompressionStream?'data':'dataPlain'),api('alerts')]);
+    const bundle=dj.gz?await inflate(dj.gz):dj.bundle;
+    const is=sanity(bundle);
+    docs=aj.alerts||{};
+    if(is.length&&DATA.length){BANNER_ISSUE='ข้อมูลรอบล่าสุดผิดปกติ ('+is.join(', ')+') — ใช้ข้อมูลรอบก่อนหน้าไปก่อน';showBanner();render();return}
+    if(quiet&&bundle.meta&&META.stock===bundle.meta.stock&&DATA.length===bundle.rows.length){showBanner();return}
+    DATA=bundle.rows;META=bundle.meta||{};
+    BANNER_ISSUE=is.length?'ข้อมูลอาจผิดปกติ ('+is.join(', ')+')':'';
+    setMeta();showBanner();render();if($('vAging').style.display!=='none')gRender();
+  }finally{LOADING=false}
 }
 async function refreshAlerts(){if(!AUTH||document.hidden)return;try{docs=(await api('alerts')).alerts||{};render()}catch(e){}}
 function enter(a){AUTH=a;document.body.classList.toggle('ro',a.role==='viewer');$('lg').classList.remove('on');$('who').textContent=a.name;
@@ -645,7 +667,7 @@ $('uS').onclick=async()=>{const u=$('uU').value.trim(),p=$('uP').value;try{await
   if(!API){$('lg').classList.add('on');$('lgE').textContent='ยังไม่ได้ตั้งค่า config.js (SA_API) — ดู README';return}
   let a=null;try{a=JSON.parse(localStorage.getItem('sa_auth')||'null')}catch(e){}
   if(a&&a.exp>Date.now())enter(a);else $('lg').classList.add('on');
-  setInterval(refreshAlerts,30000);document.addEventListener('visibilitychange',refreshAlerts);
+  setInterval(refreshAlerts,30000);setInterval(()=>{if(AUTH&&!document.hidden)loadAll(true).catch(()=>{})},900000);setInterval(showBanner,600000);document.addEventListener('visibilitychange',refreshAlerts);
 })();
 </script>
 </div></div>
