@@ -483,7 +483,7 @@ function eRender(){
   const cc=eCompute();
   $('eChips').innerHTML='<span class="lb">แผนก:</span>'+[''].concat(DL).map(k=>`<span class="chip ${EV===k?'on':''}" data-e="${esc(k)}">${k||'ทุกแผนก'}<b style="color:inherit">${cc[k]}</b></span>`).join('')+(EDATE?`<span class="chip on" data-eclr="1">วันที่ ${fmtD(EDATE)} ✕</span>`:'');
   const stillOut=elist.filter(x=>x.r.a<=0).length,over=elist.filter(x=>x.df<0).length;
-  $('eCnt').textContent=`${elist.length.toLocaleString('th-TH')} รายการที่มีกำหนดเข้า · ยังหมดสต็อก ${stillOut} · เลยกำหนด ${over}`;
+  $('eCnt').textContent=`${elist.length.toLocaleString('th-TH')} รายการที่มีกำหนดเข้า · ของหมดอยู่ ${stillOut} รายการ · เลยกำหนดส่ง ${over} รายการ`;
   const g={};elist.forEach(x=>(g[x.d.eta]=g[x.d.eta]||[]).push(x));
   const html=Object.keys(g).sort().map(ds=>{
     const rows=g[ds],df=dayDiff(ds),dt=new Date(ds+'T00:00:00');
@@ -492,7 +492,7 @@ function eRender(){
       return `<tr><td><div class="nm">${r.rk?`<span class="pill p-top">Top ${r.rk}</span>`:''}${esc(r.n)}</div><div class="sm">${esc(r.k)} · ${esc(dept(r))}</div></td>
       <td><div>${esc(r.sn)}</div><div class="sm">${esc(r.sc)}</div></td>
       <td>${esc(d.po||'ไม่ระบุเลข PO')}${d.qty?`<div class="sm">${fmt(d.qty)} ${esc(r.u)}</div>`:''}${(d.h&&d.h.length>1)?`<div class="sm">เลื่อน ${d.h.length-1} ครั้ง</div>`:''}</td>
-      <td class="n"><b>${fmt(r.a)}</b> <span class="sm">${esc(r.u)}</span><div>${out?'<span class="pill p-out">ยังหมด</span>':'<span class="pill p-closed">มีของแล้ว</span>'}</div></td>
+      <td class="n"><b>${fmt(r.a)}</b> <span class="sm">${esc(r.u)}</span><div>${out?'<span class="pill p-out">ของหมด รอของเข้า</span>':'<span class="pill p-closed">ยังมีของ</span>'}</div></td>
       <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
       <td class="sm">${d.s==='sys'?'<span class="pill p-conf">ตาม PO</span>':esc(d.by||'')}${d.note?`<div>${esc(d.note)}</div>`:''}</td>
       <td>${d.s==='po'?`<div class="acts"><button data-a="po" data-k="${esc(r.k)}">เลื่อนวันเข้า</button><button data-a="close" data-k="${esc(r.k)}">รับของแล้ว</button></div>`:`<div class="acts"><button class="pri" data-a="po" data-k="${esc(r.k)}">ยืนยันวันเข้า</button></div>`}${d.s==='po'&&r.e&&r.e!==d.eta?`<div class="sm">PO: ${fmtD(r.e)} <span class="pill p-over">ไม่ตรง</span></div>`:''}</td></tr>`}).join('');
