@@ -40,7 +40,7 @@ body{background:linear-gradient(135deg,#b4c2f4,#d2d9f8);padding:18px;min-height:
 .side button .ic{font-size:19px;line-height:1.1}.side button .lb{font-size:10px;line-height:1.1;white-space:nowrap}
 .side button::after{content:attr(data-t);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#2b2a4a;color:#fff;font-size:13px;padding:5px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:99;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .side button:hover::after{opacity:1}
-.side .av{}
+.ro [data-a],.ro #btnBulk,.ro #btnAllF,.ro #btnClr,.ro #chkAll,.ro input[data-s]{display:none!important}
 
 .side .sp{flex:1}
 .main{flex:1;min-width:0;padding:6px 0 20px}
@@ -236,7 +236,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div class="err" id="aErr"></div>
 <div id="aAdm" style="display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:8px"><b>จัดการผู้ใช้ (ผู้ดูแล)</b><div id="aUsers" class="sm" style="margin:6px 0"></div>
 <div class="row"><div><label>ชื่อผู้ใช้<input id="uU" autocapitalize="none"></label></div><div><label>ชื่อ/แผนกที่แสดง<input id="uN"></label></div></div>
-<div class="row"><div><label>รหัสผ่าน (เว้นว่าง = ไม่เปลี่ยน)<input id="uP" type="password" autocomplete="new-password"></label></div><div><label>สิทธิ์<select id="uR" style="width:100%;margin-top:3px"><option value="user">ผู้ใช้</option><option value="admin">ผู้ดูแล</option></select></label></div></div>
+<div class="row"><div><label>รหัสผ่าน (เว้นว่าง = ไม่เปลี่ยน)<input id="uP" type="password" autocomplete="new-password"></label></div><div><label>สิทธิ์<select id="uR" style="width:100%;margin-top:3px"><option value="user">ผู้ใช้</option><option value="viewer">Viewer (ดูอย่างเดียว)</option><option value="admin">ผู้ดูแล</option></select></label></div></div>
 <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="uD" style="width:auto;margin:0"> ปิดการใช้งานผู้ใช้นี้</label><button id="uS" style="margin-top:8px">บันทึกผู้ใช้</button></div>
 <div class="ft"><button class="lnk" id="aOut">ออกจากระบบ</button><button id="aClose">ปิด</button><button class="pri" id="aSave">เปลี่ยนรหัสผ่าน</button></div></div></div>
 <div class="ov" id="ov"><div class="dlg">
@@ -342,7 +342,7 @@ async function api(action,payload){
   if(!j.ok&&j.error==='auth'){doLogout(true);throw new Error(j.msg||'หมดเวลา')}
   if(!j.ok)throw new Error(j.msg||j.error||'ผิดพลาด');return j;
 }
-function doLogout(expired){try{localStorage.removeItem('sa_auth')}catch(e){};AUTH=null;DATA=[];docs={};$('lg').classList.add('on');$('lgE').textContent=expired?'หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่':'';$('ovA').classList.remove('on')}
+function doLogout(expired){document.body.classList.remove('ro');try{localStorage.removeItem('sa_auth')}catch(e){};AUTH=null;DATA=[];docs={};$('lg').classList.add('on');$('lgE').textContent=expired?'หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่':'';$('ovA').classList.remove('on')}
 /* ---------- storage ---------- */
 async function save(k,obj){docs[k]=obj;await api('save',{sku:k,doc:obj})}
 async function saveMany(map){Object.assign(docs,map);await api('saveMany',{docs:map})}
@@ -622,7 +622,7 @@ async function loadAll(){
   setMeta();render();if($('vAging').style.display!=='none')gRender();
 }
 async function refreshAlerts(){if(!AUTH||document.hidden)return;try{docs=(await api('alerts')).alerts||{};render()}catch(e){}}
-function enter(a){AUTH=a;$('lg').classList.remove('on');$('who').textContent=a.name;
+function enter(a){AUTH=a;document.body.classList.toggle('ro',a.role==='viewer');$('lg').classList.remove('on');$('who').textContent=a.name;
   loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G'||h==='E'||h==='K')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
 $('lgF').onsubmit=async ev=>{ev.preventDefault();$('lgB').disabled=true;$('lgE').textContent='';
   try{const u=$('lgU').value.trim(),h=await chash(u,$('lgP').value);
@@ -633,8 +633,8 @@ $('lgF').onsubmit=async ev=>{ev.preventDefault();$('lgB').disabled=true;$('lgE')
   }catch(e){$('lgE').textContent=e.message||'เข้าสู่ระบบไม่สำเร็จ'}
   $('lgB').disabled=false};
 /* account dialog */
-async function loadUsers(){try{const r=await api('users');$('aUsers').innerHTML=r.users.map(u=>`<div>${esc(u.u)} · ${esc(u.name)} · ${u.role==='admin'?'ผู้ดูแล':'ผู้ใช้'}${u.disabled?' · <i>ปิดใช้งาน</i>':''}</div>`).join('')}catch(e){}}
-$('sAcc').onclick=()=>{if(!AUTH)return;$('aWho').textContent=AUTH.name;$('aRole').textContent=AUTH.u+' · '+(AUTH.role==='admin'?'ผู้ดูแล':'ผู้ใช้');$('aErr').textContent='';$('aAdm').style.display=AUTH.role==='admin'?'':'none';if(AUTH.role==='admin')loadUsers();$('ovA').classList.add('on')};
+async function loadUsers(){try{const r=await api('users');$('aUsers').innerHTML=r.users.map(u=>`<div>${esc(u.u)} · ${esc(u.name)} · ${u.role==='admin'?'ผู้ดูแล':u.role==='viewer'?'Viewer':'ผู้ใช้'}${u.disabled?' · <i>ปิดใช้งาน</i>':''}</div>`).join('')}catch(e){}}
+$('sAcc').onclick=()=>{if(!AUTH)return;$('aWho').textContent=AUTH.name;$('aRole').textContent=AUTH.u+' · '+(AUTH.role==='admin'?'ผู้ดูแล':AUTH.role==='viewer'?'Viewer (ดูอย่างเดียว)':'ผู้ใช้');$('aErr').textContent='';$('aAdm').style.display=AUTH.role==='admin'?'':'none';if(AUTH.role==='admin')loadUsers();$('ovA').classList.add('on')};
 $('aClose').onclick=()=>$('ovA').classList.remove('on');$('aOut').onclick=()=>doLogout(false);
 $('aSave').onclick=async()=>{const o=$('aOld').value,n=$('aNew').value;if(n.length<6){$('aErr').textContent='รหัสใหม่ต้องอย่างน้อย 6 ตัว';return}
   try{await api('passwd',{oldHash:await chash(AUTH.u,o),newHash:await chash(AUTH.u,n)});$('aErr').style.color='var(--grn)';$('aErr').textContent='เปลี่ยนรหัสผ่านแล้ว';$('aOld').value=$('aNew').value=''}
