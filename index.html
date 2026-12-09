@@ -258,7 +258,7 @@ const TABS=[['all','ทั้งหมดที่ต้องดำเนิน
 const STL={need:'ต้องเปิด PO',wait:'รอกำหนดวันเข้า',conf:'ยืนยันแล้ว',over:'เลยกำหนด',rec:'สต็อกกลับมา',closed:'ปิดงานแล้ว'};
 const DEPT={'10':'Fresh 1','20':'Fresh 2','30':'Dry 1','40':'Dry 2','50':'Dry 3','60':'Non-Food'};
 const DL=['Fresh 1','Fresh 2','Dry 1','Dry 2','Dry 3','Non-Food','อื่นๆ'];
-const dept=r=>DEPT[r.v]||'อื่นๆ';
+const dept=r=>{const v=String(r.v||'');return DEPT[v]||DEPT[v.charAt(1)+'0']||'อื่นๆ'};
 let DATA=[],docs={},tab='need',DV='',lim=100,sel=new Set(),dbh=null,list=[],dlgKeys=[],srcName='',META={};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>{if(!s)return'-';const[y,m,d]=s.split('-');return d+'/'+m+'/'+(+y+543)};
