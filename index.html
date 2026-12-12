@@ -48,6 +48,10 @@ header{padding:18px 22px 10px}
 h1{font-size:21px;color:var(--ink)}
 button{border-radius:12px}
 button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.p-z{background:#dcfce7;color:#15803d}.p-h{background:#e0f2fe;color:#0369a1}.p-m{background:var(--yelb);color:var(--yel)}.p-s{background:var(--redb);color:var(--red)}.p-g{background:#ece9ff;color:#5a54d6}
+.nk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 20px 12px}.nk .card b{display:block;font-size:22px}.nk .card .sm{display:block}
+details.nd{margin:0 20px 12px}details.nd summary{cursor:pointer;font-weight:600;padding:6px 0}details.nd table{min-width:0}
+tr.me td{background:var(--yelb)}
 .tab,.wrap,.card{border:0;border-radius:18px;box-shadow:0 2px 10px rgba(90,84,214,.07)}
 .tab{padding:12px 16px}.tab.on{box-shadow:0 0 0 2px var(--pri) inset,0 2px 10px rgba(90,84,214,.1)}
 .chip{border:0;background:#fff;box-shadow:0 1px 4px rgba(90,84,214,.1)}
@@ -101,7 +105,7 @@ thead th{background:#f1f2fd!important;color:#5d6290}
 </head>
 <body>
 <div class="shell"><nav class="side"><div class="av">📦</div>
-  <button id="vbS" class="on" data-t="สรุปภาพรวม" aria-label="สรุปภาพรวม"><span class="ic">📊</span><span class="lb">สรุป</span></button><button id="vbA" data-t="รายละเอียดแจ้งเตือน" aria-label="รายละเอียดแจ้งเตือน"><span class="ic">🚨</span><span class="lb">แจ้งเตือน</span></button><button id="vbG" data-t="สต็อกค้าง / ขายช้า (Aging)" aria-label="สต็อกค้าง / ขายช้า (Aging)"><span class="ic">🧊</span><span class="lb">ค้างสต็อก</span></button><button id="vbK" data-t="เช็คสต็อกรายสินค้า" aria-label="เช็คสต็อกรายสินค้า"><span class="ic">🔎</span><span class="lb">เช็คสต็อก</span></button><button id="vbE" data-t="ตารางของเข้า (ตามวันเข้า)" aria-label="ตารางของเข้า (ตามวันเข้า)"><span class="ic">🚚</span><span class="lb">ของเข้า</span></button>
+  <button id="vbS" class="on" data-t="สรุปภาพรวม" aria-label="สรุปภาพรวม"><span class="ic">📊</span><span class="lb">สรุป</span></button><button id="vbA" data-t="รายละเอียดแจ้งเตือน" aria-label="รายละเอียดแจ้งเตือน"><span class="ic">🚨</span><span class="lb">แจ้งเตือน</span></button><button id="vbG" data-t="สต็อกค้าง / ขายช้า (Aging)" aria-label="สต็อกค้าง / ขายช้า (Aging)"><span class="ic">🧊</span><span class="lb">ค้างสต็อก</span></button><button id="vbN" data-t="ติดตามระบายสต็อก Aging (NBS)" aria-label="ติดตามระบายสต็อก Aging"><span class="ic">📉</span><span class="lb">ระบาย</span></button><button id="vbK" data-t="เช็คสต็อกรายสินค้า" aria-label="เช็คสต็อกรายสินค้า"><span class="ic">🔎</span><span class="lb">เช็คสต็อก</span></button><button id="vbE" data-t="ตารางของเข้า (ตามวันเข้า)" aria-label="ตารางของเข้า (ตามวันเข้า)"><span class="ic">🚚</span><span class="lb">ของเข้า</span></button>
   <span class="sp"></span><button id="sAcc" data-t="บัญชี" aria-label="บัญชี"><span class="ic">👤</span><span class="lb">บัญชี</span></button><div class="who" id="who"></div></nav><div class="main">
 <header>
   <div><h1>🚨 Stock Alert · Go Wholesale Rayong ST.14</h1>
@@ -200,6 +204,22 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div class="bar"><span class="sm" id="kCnt"></span></div>
 <div class="wrap"><table style="min-width:1000px"><thead><tr><th>SKU / สินค้า</th><th>ผู้ขาย</th><th>แผนก</th><th style="text-align:right">OH</th><th style="text-align:right">Avail</th><th style="text-align:right">พอขาย</th><th style="text-align:right">ยอดขาย 30 วัน (฿)</th><th>ขายล่าสุด</th><th style="text-align:right">P/O On</th><th style="text-align:right">P/D On</th><th>สถานะ</th><th>วันเข้า</th></tr></thead>
 <tbody id="kTb"></tbody></table><div class="more" id="kMore"></div></div>
+</div>
+<div id="vNb" style="display:none">
+<div class="filters">
+  <input type="search" id="nq" placeholder="ค้นหา SKU / ชื่อสินค้า / บาร์โค้ด / กลุ่ม">
+  <select id="nSt"><option value="">ทุกสถานะ</option><option value="open">ยังไม่เคลียร์ (ทั้งหมด)</option><option value="s">นิ่ง/ติดคอขวด</option><option value="g">เสี่ยงสต็อกผี</option><option value="m">คืบหน้าปานกลาง</option><option value="h">คืบหน้าสูง</option><option value="z">เคลียร์แล้ว</option></select>
+  <select id="nBd"><option value="">ทุก Buyer</option></select>
+  <select id="nAc"><option value="">ทุกการดำเนินการ</option><option value="m">ลดราคา</option><option value="r">ส่งคืนผู้ขาย (RTV)</option><option value="x">ทำลาย / Write-off</option><option value="o">ติดตามผล</option></select>
+  <select id="nSo"><option value="v">มูลค่าคงเหลือมาก→น้อย</option><option value="p">ระบายได้น้อยสุดก่อน</option><option value="a">Aging มากสุดก่อน</option><option value="d">ระบายเพิ่มหลัง 7 ธ.ค. มากสุด</option></select>
+  <span class="sp"></span><button id="nCopy">⧉ คัดลอก (วางใน Excel)</button>
+</div>
+<div class="nk" id="nKpi"></div>
+<div class="chips" id="nChips"></div>
+<details class="nd"><summary>เทียบกับสาขาอื่น (14 สาขา) และตาม Buyer</summary><div id="nBench" style="display:flex;gap:14px;flex-wrap:wrap"></div></details>
+<div class="bar"><span class="sm" id="nCnt"></span></div>
+<div class="wrap"><table style="min-width:1100px"><thead><tr><th>SKU / สินค้า</th><th>Buyer / กลุ่ม</th><th style="text-align:right">Aging (วัน)</th><th style="text-align:right">ฐาน 24 ต.ค.</th><th style="text-align:right">7 ธ.ค.</th><th style="text-align:right">ตอนนี้ (OH)</th><th style="text-align:right">ระบายแล้ว</th><th style="text-align:right">มูลค่าคงเหลือ (฿)</th><th>สถานะตอนนี้</th><th>แนวทาง</th><th>ขายล่าสุด</th><th>PO เข้า</th></tr></thead>
+<tbody id="nTb"></tbody></table><div class="more" id="nMore"></div></div>
 </div>
 <div id="vAging" style="display:none">
 <div class="filters">
@@ -562,8 +582,65 @@ if('BarcodeDetector' in window&&navigator.mediaDevices){const b=$('kScan');b.sty
 $('kCopy').onclick=async()=>{const head=['แผนก','SKU','ชื่อสินค้า','ผู้ขาย','OH','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','วันเข้า'];
   const txt=[head.join('\t'),...klist.slice(0,5000).map(r=>{const c=cover(r),d=docs[r.k]||{};return[dept(r),r.k,r.n,r.sn,r.o,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,{out:'หมด',low:'ใกล้หมด',ok:'ปกติ'}[kLvl(r)],d.s==='po'?d.eta||'':''].join('\t')})].join('\n');
   try{await navigator.clipboard.writeText(txt);$('kCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('kCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
-function setView(v){$('vSum').style.display=v==='S'?'':'none';$('vAlert').style.display=v==='A'?'':'none';$('vAging').style.display=v==='G'?'':'none';$('vIn').style.display=v==='E'?'':'none';$('vStk').style.display=v==='K'?'':'none';['S','A','G','E','K'].forEach(x=>$('vb'+x).classList.toggle('on',v===x));try{location.hash=v}catch(e){}if(v==='G')gRender();else if(v==='E')eRender();else if(v==='K')kRender();else render();window.scrollTo(0,0)}
-$('vbS').onclick=()=>setView('S');$('vbA').onclick=()=>setView('A');$('vbG').onclick=()=>setView('G');$('vbE').onclick=()=>setView('E');$('vbK').onclick=()=>setView('K');
+
+/* ---------- Aging NBS view ---------- */
+let AG=null,AGLOADING=false,nlist=[],nlim=100,NV='';
+const NSL={z:'เคลียร์แล้ว',h:'คืบหน้าสูง',m:'คืบหน้าปานกลาง',s:'นิ่ง/ติดคอขวด',g:'เสี่ยงสต็อกผี'};
+const NAL={m:'ลดราคา',r:'ส่งคืนผู้ขาย',x:'ทำลาย/Write-off',o:'ติดตามผล'};
+const baht=n=>Math.round(n).toLocaleString('th-TH');
+const pc=x=>(Math.round(x*1000)/10).toLocaleString('th-TH')+'%';
+async function nLoad(){
+  if(AG||AGLOADING)return;AGLOADING=true;$('nCnt').textContent='กำลังโหลดข้อมูล Aging…';
+  try{const j=await api('aging');AG=await inflate(j.gz);const sel=$('nBd');[...new Set(AG.rows.map(r=>r.bd))].sort().forEach(b=>sel.insertAdjacentHTML('beforeend',`<option>${esc(b)}</option>`))}
+  catch(e){$('nCnt').textContent='โหลดข้อมูล Aging ไม่สำเร็จ: '+(e.message||e)}finally{AGLOADING=false}
+  nRender();
+}
+function nCalc(){const ix={};DATA.forEach(r=>ix[r.k]=r);
+  return AG.rows.map(r=>{const m=ix[r.k],has=!!m,live=has?m.o:r.cq,uc=r.bq>0?r.bv/r.bq:0,w=has&&m.w>0?m.w:uc,val=has?live*w:r.cv;
+    const clr=r.bq>0?Math.max(0,(r.bq-live)/r.bq):0;
+    let st=live<=0?'z':clr>=.5?'h':clr>=.1?'m':(r.st==='g'?'g':'s');
+    return Object.assign({},r,{m,has,live,val,clr,lst:st,more:r.cq-live})})}
+function nCompute(){
+  const q=$('nq').value.trim().toLowerCase(),st=$('nSt').value,bd=$('nBd').value,ac=$('nAc').value,so=$('nSo').value;
+  const all=nCalc();window._nall=all;
+  const base=all.filter(r=>{
+    if(q&&!(r.k+' '+r.n+' '+r.bd+' '+r.sd+' '+r.cl+' '+((r.m&&r.m.bc)||'')).toLowerCase().includes(q))return false;
+    if(st==='open'){if(r.lst==='z')return false}else if(st&&r.lst!==st)return false;
+    if(bd&&r.bd!==bd)return false;if(ac&&r.ac!==ac)return false;return true});
+  const cc={'':base.length};Object.keys(NSL).forEach(k=>cc[k]=0);base.forEach(r=>cc[r.lst]++);
+  const f={v:(a,b)=>b.val-a.val,p:(a,b)=>a.clr-b.clr||b.val-a.val,a:(a,b)=>b.ag-a.ag,d:(a,b)=>b.more-a.more}[so];
+  nlist=(NV?base.filter(r=>r.lst===NV):base).slice().sort(f);return cc}
+function nRender(){
+  if(!AG){return}
+  const cc=nCompute(),all=window._nall;
+  const bv=all.reduce((t,r)=>t+r.bv,0),cv7=all.reduce((t,r)=>t+r.cv,0),lv=all.reduce((t,r)=>t+r.val,0),nz=all.filter(r=>r.lst==='z').length;
+  const mt=AG.meta||{};
+  $('nKpi').innerHTML=[['มูลค่าฐาน ('+(mt.base||'24 ต.ค.')+')','฿'+baht(bv),all.length+' รายการ'],['ณ '+(mt.cur||'7 ธ.ค.'),'฿'+baht(cv7),'ระบายแล้ว '+pc(1-cv7/bv)],['ตอนนี้ (สต็อกล่าสุด)','฿'+baht(lv),'ระบายแล้ว '+pc(1-lv/bv)],['เคลียร์หมดแล้ว',nz+' รายการ',pc(nz/all.length)+' ของทั้งหมด'],['นิ่ง / สต็อกผี',(all.filter(r=>r.lst==='s').length)+' / '+(all.filter(r=>r.lst==='g').length),'ต้องเร่งดำเนินการ']].map(x=>`<div class="card"><span class="sm">${x[0]}</span><b>${x[1]}</b><span class="sm">${x[2]}</span></div>`).join('');
+  $('nChips').innerHTML='<span class="lb">สถานะ:</span>'+[''].concat(Object.keys(NSL)).map(k=>`<span class="chip ${NV===k?'on':''}" data-k2="${k}">${k?NSL[k]:'ทั้งหมด'}<b style="color:inherit">${cc[k]}</b></span>`).join('');
+  $('nCnt').textContent=`${nlist.length.toLocaleString('th-TH')} รายการ · มูลค่าคงเหลือ ฿${baht(nlist.reduce((t,r)=>t+r.val,0))} · สต็อกล่าสุดอัปเดต ${META.stock||'-'}`;
+  const rows=nlist.slice(0,nlim);
+  $('nTb').innerHTML=rows.map(r=>`<tr><td><div class="nm">${esc(r.n)}</div><div class="sm">${esc(r.k)}${r.has?'':' · <i>นอกระบบแจ้งเตือน (ใช้ยอด 7 ธ.ค.)</i>'}</div></td>
+    <td><div>${esc(r.bd)}</div><div class="sm">${esc(r.sd)}</div></td><td class="n">${r.ag||"-"}</td><td class="n">${fmt(r.bq)}</td><td class="n">${fmt(r.cq)}</td>
+    <td class="n"><b>${fmt(r.live)}</b>${r.more>0?`<div class="sm" style="color:var(--grn)">−${fmt(r.more)} หลัง 7 ธ.ค.</div>`:r.more<0?`<div class="sm" style="color:var(--red)">+${fmt(-r.more)}</div>`:''}</td>
+    <td class="n">${pc(r.clr)}</td><td class="n">${baht(r.val)}</td><td><span class="pill p-${r.lst}">${NSL[r.lst]}</span></td>
+    <td class="sm">${esc(NAL[r.ac]||'')}<div>${esc((r.cm||'').replace(/^Top Focus #\d+ \| /,'').replace(/^[^|]*\| /,''))}</div></td>
+    <td class="sm" style="white-space:nowrap">${r.ls?fmtD(r.ls):'-'}</td>
+    <td class="sm">${r.m&&r.m.e?`<b>${fmtD(r.m.e)}</b><div>${esc(r.m.pn||'')}</div>`:(r.m&&(r.m.p+r.m.d+r.m.t)>0?'มีของกำลังเข้า':'-')}</td></tr>`).join('')||'<tr><td colspan="12" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
+  $('nMore').innerHTML=nlist.length>nlim?`<button id="nMoreB">แสดงเพิ่ม (เหลือ ${(nlist.length-nlim).toLocaleString('th-TH')})</button>`:'';
+  const b=$('nMoreB');if(b)b.onclick=()=>{nlim+=200;nRender()};
+  const sr=[...AG.stores].sort((a,b)=>b.pv-a.pv);
+  const me=sr.findIndex(x=>x.c==='ST14');
+  $('nBench').innerHTML=`<div class="wrap" style="margin:0;max-height:none"><table style="min-width:0"><thead><tr><th>อันดับ</th><th>สาขา</th><th class="n">ฐาน (฿)</th><th class="n">คงเหลือ (฿)</th><th class="n">ระบายแล้ว</th><th class="n">นิ่ง</th></tr></thead><tbody>${sr.map((x,i)=>`<tr class="${x.c==='ST14'?'me':''}"><td>${i+1}</td><td>${esc(x.n)}</td><td class="n">${baht(x.bv)}</td><td class="n">${baht(x.cv)}</td><td class="n">${pc(x.pv)}</td><td class="n">${x.s}</td></tr>`).join('')}</tbody></table></div>
+  <div class="wrap" style="margin:0;max-height:none"><table style="min-width:0"><thead><tr><th>Buyer</th><th class="n">รายการ (Rayong)</th><th class="n">Rayong ระบายแล้ว</th><th class="n">ทุกสาขา</th></tr></thead><tbody>${AG.cats.filter(c=>c.n).map(c=>`<tr><td>${esc(c.b)}</td><td class="n">${c.n}</td><td class="n" style="color:${c.my!=null&&c.my<c.all?'var(--red)':'var(--grn)'}">${c.my!=null?pc(c.my):'-'}</td><td class="n">${pc(c.all)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="sm" style="width:100%">Rayong อันดับ ${me+1}/${sr.length} ด้านการระบายมูลค่า (ข้อมูล ${esc(mt.cur||'')}) · สีแดง = ช้ากว่าค่าเฉลี่ยทุกสาขา</div>`;
+}
+$('nChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;NV=c.dataset.k2;nlim=100;nRender()};
+['nq','nSt','nBd','nAc','nSo'].forEach(id=>$(id).addEventListener(id==='nq'?'input':'change',()=>{nlim=100;nRender()}));
+$('nCopy').onclick=async()=>{const head=['SKU','ชื่อสินค้า','Buyer','กลุ่ม','Aging(วัน)','ฐาน','7 ธ.ค.','ตอนนี้','ระบายแล้ว%','มูลค่าคงเหลือ','สถานะ','แนวทาง','ขายล่าสุด','PO เข้า'];
+  const txt=[head.join('\t'),...nlist.slice(0,5000).map(r=>[r.k,r.n,r.bd,r.sd,r.ag,r.bq,r.cq,r.live,Math.round(r.clr*1000)/10,Math.round(r.val),NSL[r.lst],NAL[r.ac]||'',r.ls||'',r.m&&r.m.e||''].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('nCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('nCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
+function setView(v){$('vSum').style.display=v==='S'?'':'none';$('vAlert').style.display=v==='A'?'':'none';$('vAging').style.display=v==='G'?'':'none';$('vIn').style.display=v==='E'?'':'none';$('vStk').style.display=v==='K'?'':'none';$('vNb').style.display=v==='N'?'':'none';['S','A','G','E','K','N'].forEach(x=>$('vb'+x).classList.toggle('on',v===x));try{location.hash=v}catch(e){}if(v==='N')nLoad();else if(v==='G')gRender();else if(v==='E')eRender();else if(v==='K')kRender();else render();window.scrollTo(0,0)}
+$('vbS').onclick=()=>setView('S');$('vbA').onclick=()=>setView('A');$('vbG').onclick=()=>setView('G');$('vbE').onclick=()=>setView('E');$('vbK').onclick=()=>setView('K');$('vbN').onclick=()=>setView('N');
 
 /* ---------- Overview cards ---------- */
 let CM=new Date();CM.setDate(1);
@@ -651,12 +728,12 @@ async function loadAll(quiet){
     if(quiet&&bundle.meta&&META.stock===bundle.meta.stock&&DATA.length===bundle.rows.length){showBanner();return}
     DATA=bundle.rows;META=bundle.meta||{};
     BANNER_ISSUE=is.length?'ข้อมูลอาจผิดปกติ ('+is.join(', ')+')':'';
-    setMeta();showBanner();render();if($('vAging').style.display!=='none')gRender();
+    setMeta();showBanner();render();if($('vAging').style.display!=='none')gRender();if($('vNb').style.display!=='none')nRender();
   }finally{LOADING=false}
 }
 async function refreshAlerts(){if(!AUTH||document.hidden)return;try{docs=(await api('alerts')).alerts||{};render()}catch(e){}}
 function enter(a){AUTH=a;document.body.classList.toggle('ro',a.role==='viewer');$('lg').classList.remove('on');$('who').textContent=a.name;
-  loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G'||h==='E'||h==='K')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
+  loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G'||h==='E'||h==='K'||h==='N')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
 $('lgF').onsubmit=async ev=>{ev.preventDefault();$('lgB').disabled=true;$('lgE').textContent='';
   try{const u=$('lgU').value.trim(),h=await chash(u,$('lgP').value);
     const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',username:u,hash:h})})).json();
