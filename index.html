@@ -7,6 +7,12 @@
 <meta name="claude:search" content="Stock alert dashboard for a wholesale branch. Ranks out-of-stock and low-stock SKUs by days of cover and 30-day sales, focuses on the Top 1000 sellers, splits by department, and lets each department confirm a purchase order (PO) and expected delivery date. Table with tabs, department chips, bulk confirm, shared status.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#5a54d6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stock Alert">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -751,6 +757,7 @@ $('aSave').onclick=async()=>{const o=$('aOld').value,n=$('aNew').value;if(n.leng
   catch(e){$('aErr').style.color='';$('aErr').textContent=e.message}};
 $('uS').onclick=async()=>{const u=$('uU').value.trim(),p=$('uP').value;try{await api('setUser',{username:u,name:$('uN').value.trim(),role:$('uR').value,disabled:$('uD').checked,hash:p?await chash(u,p):''});
   $('uU').value=$('uN').value=$('uP').value='';$('uD').checked=false;$('aErr').style.color='var(--grn)';$('aErr').textContent='บันทึกผู้ใช้แล้ว';loadUsers()}catch(e){$('aErr').style.color='';$('aErr').textContent=e.message}};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 (function boot(){
   if(!API){$('lg').classList.add('on');$('lgE').textContent='ยังไม่ได้ตั้งค่า config.js (SA_API) — ดู README';return}
   let a=null;try{a=JSON.parse(localStorage.getItem('sa_auth')||'null')}catch(e){}
