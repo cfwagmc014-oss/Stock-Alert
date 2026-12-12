@@ -765,7 +765,7 @@ function sanity(b){const is=[];const rows=b&&b.rows;
   return is}
 function staleMsg(){const m=/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)/.exec(META.stock||'');if(!m)return'';
   const t=new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5]),h=(Date.now()-t)/36e5,hr=new Date().getHours();
-  return h>((hr>=7&&hr<22)?4:14)?`ข้อมูลสต็อกไม่ได้อัปเดตมา ${Math.floor(h)} ชั่วโมง (ล่าสุด ${META.stock}) — ตัวเลขอาจไม่ตรงปัจจุบัน`:''}
+  return h>((hr>=7&&hr<22)?9:14)?`ข้อมูลสต็อกไม่ได้อัปเดตมา ${Math.floor(h)} ชั่วโมง (ล่าสุด ${META.stock}) — ตัวเลขอาจไม่ตรงปัจจุบัน`:''}
 function showBanner(){const m=[BANNER_ISSUE,staleMsg()].filter(Boolean).join(' · ');$('banner').style.display=m?'block':'none';$('banner').textContent=m}
 let BANNER_ISSUE='',LOADING=false;
 async function loadAll(quiet){
