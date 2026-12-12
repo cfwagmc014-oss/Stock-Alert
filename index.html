@@ -54,7 +54,7 @@ header{padding:18px 22px 10px}
 h1{font-size:21px;color:var(--ink)}
 button{border-radius:12px}
 button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
-.p-z{background:#dcfce7;color:#15803d}.p-h{background:#e0f2fe;color:#0369a1}.p-m{background:var(--yelb);color:var(--yel)}.p-s{background:var(--redb);color:var(--red)}.p-g{background:#ece9ff;color:#5a54d6}
+.p-ch{background:#fef3c7;color:#b45309;margin-right:6px}.p-z{background:#dcfce7;color:#15803d}.p-h{background:#e0f2fe;color:#0369a1}.p-m{background:var(--yelb);color:var(--yel)}.p-s{background:var(--redb);color:var(--red)}.p-g{background:#ece9ff;color:#5a54d6}
 .nk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 20px 12px}.nk .card b{display:block;font-size:22px}.nk .card .sm{display:block}
 details.nd{margin:0 20px 12px}details.nd summary{cursor:pointer;font-weight:600;padding:6px 0}details.nd table{min-width:0}
 tr.me td{background:var(--yelb)}
@@ -231,6 +231,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <select id="kSt"><option value="">ทุกสถานะสต็อก</option><option value="out">หมด (Avail ≤ 0)</option><option value="low">ใกล้หมด</option><option value="ok">ปกติ</option><option value="old">ค้างสต็อก (ไม่ขายเกิน 14 วัน)</option><option value="inc">มี PO/ของกำลังเข้า</option><option value="po">มี PO กำหนดเข้า (ตามใบ PO)</option><option value="po7">PO เข้าภายใน 7 วัน</option><option value="poo">PO เลยกำหนดแล้ว</option><option value="nopo">ไม่มี PO กำหนดเข้า</option></select>
   <select id="kSo"><option value="m">เรียง: ยอดขาย 30 วัน</option><option value="c">เรียง: พอขายน้อยสุด</option><option value="a">เรียง: Avail น้อยสุด</option><option value="o">เรียง: OH มากสุด</option><option value="n">เรียง: ชื่อสินค้า</option></select>
   <label><input type="checkbox" id="kTop"> เฉพาะ Top 1000</label>
+  <label title="สินค้าที่ขายแตกแพ็ค/ชิ้น สั่งซื้อจากผู้ขายตรงไม่ได้ (สถานะ W) ถ้าหมดให้ดูรายการลังแม่"><input type="checkbox" id="kCh" checked> รวม Item ลูก (แตกแพ็ค)</label>
   <span class="sp"></span><button id="kCopy">⧉ คัดลอก (วางใน Excel)</button>
 </div>
 <div class="chips" id="kChips"></div>
@@ -313,7 +314,7 @@ const STL={need:'ต้องเปิด PO',wait:'รอกำหนดวั�
 const DEPT={'10':'Fresh 1','20':'Fresh 2','30':'Dry 1','40':'Dry 2','50':'Dry 3','60':'Non-Food'};
 const DL=['Fresh 1','Fresh 2','Dry 1','Dry 2','Dry 3','Non-Food','อื่นๆ'];
 const dept=r=>{const v=String(r.v||'');return DEPT[v]||DEPT[v.charAt(1)+'0']||'อื่นๆ'};
-let DATA=[],docs={},tab='need',DV='',lim=100,sel=new Set(),dbh=null,list=[],dlgKeys=[],srcName='',META={};
+let DALL=[],DATA=[],docs={},tab='need',DV='',lim=100,sel=new Set(),dbh=null,list=[],dlgKeys=[],srcName='',META={};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>{if(!s)return'-';const[y,m,d]=s.split('-');return d+'/'+m+'/'+(+y+543)};
 const poTag=(r,d)=>{if(!r.e)return'';const df=d&&d.s==='po'&&d.eta&&d.eta!==r.e;return `<div class="sm" style="margin-top:3px">ตาม PO ${esc(r.pn||'')}: <b>${fmtD(r.e)}</b>${r.pq?' · '+fmt(r.pq)+' '+esc(r.u):''}${df?' <span class="pill p-over">ไม่ตรงกับที่ยืนยัน</span>':''}</div>`};
@@ -396,7 +397,7 @@ async function api(action,payload){
   if(!j.ok&&j.error==='auth'){doLogout(true);throw new Error(j.msg||'หมดเวลา')}
   if(!j.ok)throw new Error(j.msg||j.error||'ผิดพลาด');return j;
 }
-function doLogout(expired){document.body.classList.remove('ro');try{localStorage.removeItem('sa_auth')}catch(e){};AUTH=null;DATA=[];docs={};$('lg').classList.add('on');$('lgE').textContent=expired?'หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่':'';$('ovA').classList.remove('on')}
+function doLogout(expired){document.body.classList.remove('ro');try{localStorage.removeItem('sa_auth')}catch(e){};AUTH=null;DATA=[];DALL=[];docs={};$('lg').classList.add('on');$('lgE').textContent=expired?'หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่':'';$('ovA').classList.remove('on')}
 /* ---------- storage ---------- */
 async function save(k,obj){docs[k]=obj;await api('save',{sku:k,doc:obj})}
 async function saveMany(map){Object.assign(docs,map);await api('saveMany',{docs:map})}
@@ -475,7 +476,7 @@ $('file').onchange=async e=>{
     const old={};DATA.forEach(r=>old[r.k]=r);
     const out=rows.filter(r=>S(r['สถานภาพของ SKU'])[0]==='A'&&S(r['ประเภทสินค้า'])[0]==='1').map(r=>{const k=S(r['SKU']),p=old[k]||{};return{k,n:S(r['ชื่อสินค้า']),b:S(r['ยี่ห้อ']),sc:S(r['ร้านค้า']),sn:S(r['ชื่อร้านค้า']),c:S(r['Sub-Class Name']),v:S(r['รหัสรวมกลุ่มสินค้า']).slice(0,2),u:S(r['หน่วยขาย']).split(' ')[0],o:N(r['OH']),a:N(r['Avail']),p:N(r['P/O On']),d:N(r['P/D On']),t:N(r['T/O On']),w:Math.round((parseFloat(r['WAC'])||p.w||0)*100)/100,q:p.q||0,m:p.m||0,rk:p.rk||0,ls:p.ls||99}});
     if(!out.length)throw new Error('ไม่พบคอลัมน์ SKU/OH/Avail ในไฟล์');
-    DATA=out;srcName=f.name;META.stock='ไฟล์ '+f.name;setMeta();render();
+    DATA=out;DALL=out;srcName=f.name;META.stock='ไฟล์ '+f.name;setMeta();render();
   }catch(err){$('meta').textContent='อ่านไฟล์ไม่สำเร็จ: '+(err.message||err)}
   e.target.value='';
 };
@@ -566,7 +567,9 @@ let KV='',klim=100,klist=[];
 const kLvl=r=>r.a<=0?'out':(r.q>0&&cover(r)<=D_()?'low':'ok');
 function kCompute(){
   const q=$('kq').value.trim().toLowerCase(),st=$('kSt').value,tp=$('kTop').checked,so=$('kSo').value;
-  const base=DATA.filter(r=>{
+  const chOn=$('kCh').checked;
+  const base=DALL.filter(r=>{
+    if(r.ch&&!chOn)return false;
     if(tp&&!(r.rk>0))return false;
     if(q&&!(r.k+' '+r.n+' '+r.b+' '+r.sn+' '+r.sc+' '+r.c+' '+(r.bc||'')).toLowerCase().includes(q))return false;
     if(st==='out'||st==='low'||st==='ok'){if(kLvl(r)!==st)return false}
@@ -589,16 +592,16 @@ function kRender(){
   $('kCnt').textContent=`${klist.length.toLocaleString('th-TH')} รายการ · หมด ${n(r=>r.a<=0)} · ใกล้หมด ${n(r=>kLvl(r)==='low')} · ปกติ ${n(r=>kLvl(r)==='ok')}`;
   const rows=klist.slice(0,klim);
   $('kTb').innerHTML=rows.map(r=>{const c=cover(r),l=kLvl(r),d=docs[r.k]||{};
-    return `<tr><td><div class="nm">${r.rk?`<span class="pill p-top">Top ${r.rk}</span>`:''}${esc(r.n)}</div><div class="sm">${esc(r.k)} · ${esc(r.b)} · ${esc(r.c)}</div></td>
+    return `<tr><td><div class="nm">${r.rk?`<span class="pill p-top">Top ${r.rk}</span>`:''}${r.ch?'<span class="pill p-ch">Item ลูก</span>':''}${esc(r.n)}</div><div class="sm">${esc(r.k)} · ${esc(r.b)} · ${esc(r.c)}</div></td>
     <td><div>${esc(r.sn)}</div><div class="sm">${esc(r.sc)}</div></td><td>${esc(dept(r))}</td>
-    <td class="n">${r.pp>0?`<b>${baht(r.pp)}</b>${r.p1>r.pp?`<div class="sm"><s>${baht(r.p1)}</s> ลด ${Math.round((1-r.pp/r.p1)*100)}%</div>`:''}`:'-'}</td>
+    <td class="n">${r.pp>0?`<b>${baht(r.pp)}</b>${r.p1>r.pp&&r.p1<9999?`<div class="sm"><s>${baht(r.p1)}</s> ลด ${Math.round((1-r.pp/r.p1)*100)}%</div>`:''}`:'-'}</td>
     <td class="n">${r.ip>0?`<b style="color:var(--red)">${baht(r.ip)}</b><div class="sm">โปรโมชั่น</div>`:'-'}</td>
     <td class="n">${fmt(r.o)} <span class="sm">${esc(r.u)}</span></td><td class="n"><b>${fmt(r.a)}</b></td>
     <td class="n">${r.q>0?(r.a<=0?'0 วัน':Number.isFinite(c)?fmt(c)+' วัน':'-'):'<span class="sm">ไม่มียอดขาย</span>'}</td>
     <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSL(r.ls||99))}</td>
     <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
     <td><span class="pill ${l==='out'?'p-out':l==='low'?'p-low':'p-closed'}">${l==='out'?'หมด':l==='low'?'ใกล้หมด':'ปกติ'}</span></td>
-    <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:(r.e?`<b>${fmtD(r.e)}</b><div>${esc(r.pn||'')} (PO)</div>`:'-')}${d.s==='po'&&r.e&&r.e!==d.eta?`<div><span class="pill p-over">PO ${fmtD(r.e)}</span></div>`:''}</td></tr>`}).join('')||'<tr><td colspan="14" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
+    <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:(r.e?`<b>${fmtD(r.e)}</b><div>${esc(r.pn||'')} (PO)</div>`:(r.ch?'<span class="sm">สั่งผ่านลังแม่</span>':'-'))}${d.s==='po'&&r.e&&r.e!==d.eta?`<div><span class="pill p-over">PO ${fmtD(r.e)}</span></div>`:''}</td></tr>`}).join('')||'<tr><td colspan="14" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
   $('kMore').innerHTML=klist.length>klim?`<button id="kMoreB">แสดงเพิ่ม (เหลือ ${(klist.length-klim).toLocaleString('th-TH')})</button>`:'';
   const b=$('kMoreB');if(b)b.onclick=()=>{klim+=200;kRender()};
 }
@@ -627,7 +630,7 @@ b.onclick=async()=>{
       await rd.decodeFromConstraints({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},v,(r)=>{if(r)got(r.getText())});
     }
   }catch(e){done();toast(e&&e.message==='load'?'โหลดตัวอ่านบาร์โค้ดไม่ได้ (ต้องต่ออินเทอร์เน็ต)':'เปิดกล้องไม่ได้ — ตรวจสิทธิ์กล้องของเบราว์เซอร์')}}}
-['kq','kSt','kSo','kTop'].forEach(id=>$(id).addEventListener(id==='kq'?'input':'change',()=>{klim=100;kRender()}));
+['kq','kSt','kSo','kTop','kCh'].forEach(id=>$(id).addEventListener(id==='kq'?'input':'change',()=>{klim=100;kRender()}));
 $('kCopy').onclick=async()=>{const head=['แผนก','SKU','ชื่อสินค้า','ผู้ขาย','ราคาปัจจุบัน','ราคาปกติ','ราคาโปร','OH','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','วันเข้า'];
   const txt=[head.join('\t'),...klist.slice(0,5000).map(r=>{const c=cover(r),d=docs[r.k]||{};return[dept(r),r.k,r.n,r.sn,r.pp||'',r.p1||'',r.ip||'',r.o,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,{out:'หมด',low:'ใกล้หมด',ok:'ปกติ'}[kLvl(r)],d.s==='po'?d.eta||'':''].join('\t')})].join('\n');
   try{await navigator.clipboard.writeText(txt);$('kCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('kCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
@@ -644,11 +647,11 @@ async function nLoad(){
   catch(e){$('nCnt').textContent='โหลดข้อมูล Aging ไม่สำเร็จ: '+(e.message||e)}finally{AGLOADING=false}
   nRender();
 }
-function nCalc(){const ix={};DATA.forEach(r=>ix[r.k]=r);
+function nCalc(){const ix={};DALL.forEach(r=>ix[r.k]=r);
   return AG.rows.map(r=>{const m=ix[r.k],has=!!m,live=has?m.o:r.cq,uc=r.bq>0?r.bv/r.bq:0,w=has&&m.w>0?m.w:uc,val=has?live*w:r.cv;
     const clr=r.bq>0?Math.max(0,(r.bq-live)/r.bq):0;
     let st=live<=0?'z':clr>=.5?'h':clr>=.1?'m':(r.st==='g'?'g':'s');
-    const ps=r.ps||0,pr=Math.max(r.pr||0,ps),dc=ps>0&&pr>ps?pr-ps:0,sold=Math.max(0,r.bq-live),wc=(has&&m.w>0?m.w:r.wc)||0;
+    const ps=r.ps||0,pr=(r.pr>=9999?ps:Math.max(r.pr||0,ps)),dc=ps>0&&pr>ps?pr-ps:0,sold=Math.max(0,r.bq-live),wc=(has&&m.w>0?m.w:r.wc)||0;
     return Object.assign({},r,{m,has,live,val,clr,lst:st,more:r.cq-live,pr,ps,dc,dp:pr>0?dc/pr:0,sold,sAmt:sold*ps,rem:live*ps,low:ps>0&&wc>0&&ps<wc,wc})})}
 function nCompute(){
   const q=$('nq').value.trim().toLowerCase(),st=$('nSt').value,bd=$('nBd').value,ac=$('nAc').value,so=$('nSo').value,pf=$('nPr').value;
@@ -780,8 +783,8 @@ async function loadAll(quiet){
     const is=sanity(bundle);
     docs=aj.alerts||{};
     if(is.length&&DATA.length){BANNER_ISSUE='ข้อมูลรอบล่าสุดผิดปกติ ('+is.join(', ')+') — ใช้ข้อมูลรอบก่อนหน้าไปก่อน';showBanner();render();return}
-    if(quiet&&bundle.meta&&META.stock===bundle.meta.stock&&DATA.length===bundle.rows.length){showBanner();return}
-    DATA=bundle.rows;META=bundle.meta||{};
+    if(quiet&&bundle.meta&&META.stock===bundle.meta.stock&&DALL.length===bundle.rows.length){showBanner();return}
+    DALL=bundle.rows;DATA=DALL.filter(r=>!r.ch);META=bundle.meta||{};
     BANNER_ISSUE=is.length?'ข้อมูลอาจผิดปกติ ('+is.join(', ')+')':'';
     setMeta();showBanner();render();if($('vAging').style.display!=='none')gRender();if($('vNb').style.display!=='none')nRender();
   }finally{LOADING=false}
