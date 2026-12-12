@@ -235,7 +235,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </div>
 <div class="chips" id="kChips"></div>
 <div class="bar"><span class="sm" id="kCnt"></span></div>
-<div class="wrap"><table style="min-width:1000px"><thead><tr><th>SKU / สินค้า</th><th>ผู้ขาย</th><th>แผนก</th><th style="text-align:right">OH</th><th style="text-align:right">Avail</th><th style="text-align:right">พอขาย</th><th style="text-align:right">ยอดขาย 30 วัน (฿)</th><th>ขายล่าสุด</th><th style="text-align:right">P/O On</th><th style="text-align:right">P/D On</th><th>สถานะ</th><th>วันเข้า</th></tr></thead>
+<div class="wrap"><table style="min-width:1000px"><thead><tr><th>SKU / สินค้า</th><th>ผู้ขาย</th><th>แผนก</th><th style="text-align:right">ราคาปัจจุบัน</th><th style="text-align:right">ราคาโปร</th><th style="text-align:right">OH</th><th style="text-align:right">Avail</th><th style="text-align:right">พอขาย</th><th style="text-align:right">ยอดขาย 30 วัน (฿)</th><th>ขายล่าสุด</th><th style="text-align:right">P/O On</th><th style="text-align:right">P/D On</th><th>สถานะ</th><th>วันเข้า</th></tr></thead>
 <tbody id="kTb"></tbody></table><div class="more" id="kMore"></div></div>
 </div>
 <div id="vNb" style="display:none">
@@ -591,12 +591,14 @@ function kRender(){
   $('kTb').innerHTML=rows.map(r=>{const c=cover(r),l=kLvl(r),d=docs[r.k]||{};
     return `<tr><td><div class="nm">${r.rk?`<span class="pill p-top">Top ${r.rk}</span>`:''}${esc(r.n)}</div><div class="sm">${esc(r.k)} · ${esc(r.b)} · ${esc(r.c)}</div></td>
     <td><div>${esc(r.sn)}</div><div class="sm">${esc(r.sc)}</div></td><td>${esc(dept(r))}</td>
+    <td class="n">${r.pp>0?`<b>${baht(r.pp)}</b>${r.p1>r.pp?`<div class="sm"><s>${baht(r.p1)}</s> ลด ${Math.round((1-r.pp/r.p1)*100)}%</div>`:''}`:'-'}</td>
+    <td class="n">${r.ip>0?`<b style="color:var(--red)">${baht(r.ip)}</b><div class="sm">โปรโมชั่น</div>`:'-'}</td>
     <td class="n">${fmt(r.o)} <span class="sm">${esc(r.u)}</span></td><td class="n"><b>${fmt(r.a)}</b></td>
     <td class="n">${r.q>0?(r.a<=0?'0 วัน':Number.isFinite(c)?fmt(c)+' วัน':'-'):'<span class="sm">ไม่มียอดขาย</span>'}</td>
     <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSL(r.ls||99))}</td>
     <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
     <td><span class="pill ${l==='out'?'p-out':l==='low'?'p-low':'p-closed'}">${l==='out'?'หมด':l==='low'?'ใกล้หมด':'ปกติ'}</span></td>
-    <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:(r.e?`<b>${fmtD(r.e)}</b><div>${esc(r.pn||'')} (PO)</div>`:'-')}${d.s==='po'&&r.e&&r.e!==d.eta?`<div><span class="pill p-over">PO ${fmtD(r.e)}</span></div>`:''}</td></tr>`}).join('')||'<tr><td colspan="12" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
+    <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:(r.e?`<b>${fmtD(r.e)}</b><div>${esc(r.pn||'')} (PO)</div>`:'-')}${d.s==='po'&&r.e&&r.e!==d.eta?`<div><span class="pill p-over">PO ${fmtD(r.e)}</span></div>`:''}</td></tr>`}).join('')||'<tr><td colspan="14" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
   $('kMore').innerHTML=klist.length>klim?`<button id="kMoreB">แสดงเพิ่ม (เหลือ ${(klist.length-klim).toLocaleString('th-TH')})</button>`:'';
   const b=$('kMoreB');if(b)b.onclick=()=>{klim+=200;kRender()};
 }
@@ -626,8 +628,8 @@ b.onclick=async()=>{
     }
   }catch(e){done();toast(e&&e.message==='load'?'โหลดตัวอ่านบาร์โค้ดไม่ได้ (ต้องต่ออินเทอร์เน็ต)':'เปิดกล้องไม่ได้ — ตรวจสิทธิ์กล้องของเบราว์เซอร์')}}}
 ['kq','kSt','kSo','kTop'].forEach(id=>$(id).addEventListener(id==='kq'?'input':'change',()=>{klim=100;kRender()}));
-$('kCopy').onclick=async()=>{const head=['แผนก','SKU','ชื่อสินค้า','ผู้ขาย','OH','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','วันเข้า'];
-  const txt=[head.join('\t'),...klist.slice(0,5000).map(r=>{const c=cover(r),d=docs[r.k]||{};return[dept(r),r.k,r.n,r.sn,r.o,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,{out:'หมด',low:'ใกล้หมด',ok:'ปกติ'}[kLvl(r)],d.s==='po'?d.eta||'':''].join('\t')})].join('\n');
+$('kCopy').onclick=async()=>{const head=['แผนก','SKU','ชื่อสินค้า','ผู้ขาย','ราคาปัจจุบัน','ราคาปกติ','ราคาโปร','OH','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','วันเข้า'];
+  const txt=[head.join('\t'),...klist.slice(0,5000).map(r=>{const c=cover(r),d=docs[r.k]||{};return[dept(r),r.k,r.n,r.sn,r.pp||'',r.p1||'',r.ip||'',r.o,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,{out:'หมด',low:'ใกล้หมด',ok:'ปกติ'}[kLvl(r)],d.s==='po'?d.eta||'':''].join('\t')})].join('\n');
   try{await navigator.clipboard.writeText(txt);$('kCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('kCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
 
 /* ---------- Aging NBS view ---------- */
