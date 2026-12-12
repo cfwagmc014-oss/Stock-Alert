@@ -603,14 +603,27 @@ $('kChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;KV=c.data
 const toast=m=>{$('kCnt').textContent=m};
 /* barcode: เครื่องสแกน (พิมพ์+Enter) และกล้อง (BarcodeDetector) */
 $('kq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();klim=100;kRender();const v=$('kq').value.trim();if(/^\d{6,}$/.test(v)){if(!klist.length){toast('ไม่พบบาร์โค้ด '+v)}$('kq').select()}}});
-if('BarcodeDetector' in window&&navigator.mediaDevices){const b=$('kScan');b.style.display='';b.onclick=async()=>{
-  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:#000d;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
-  ov.innerHTML='<video playsinline muted style="max-width:92vw;max-height:70vh;border-radius:12px"></video><button style="padding:10px 22px">ปิด</button>';document.body.appendChild(ov);
-  const v=ov.querySelector('video');let stop=false,stream;const done=()=>{stop=true;stream&&stream.getTracks().forEach(t=>t.stop());ov.remove()};ov.querySelector('button').onclick=done;
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=stream;await v.play();
-    const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf']});
-    while(!stop){try{const r=await det.detect(v);if(r.length){$('kq').value=r[0].rawValue;done();klim=100;kRender();break}}catch(_){}await new Promise(r=>setTimeout(r,200))}
-  }catch(e){done();toast('เปิดกล้องไม่ได้')}}}
+if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const b=$('kScan');b.style.display='';
+let zxP=null;const loadZx=()=>zxP||(zxP=new Promise((ok,no)=>{if(window.ZXing)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';sc.onload=ok;sc.onerror=()=>{zxP=null;no(new Error('load'))};document.head.appendChild(sc)}));
+b.onclick=async()=>{
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:#000d;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff';
+  ov.innerHTML='<video playsinline muted autoplay style="max-width:92vw;max-height:65vh;border-radius:12px;background:#000"></video><div style="font-size:14px">เล็งกล้องไปที่บาร์โค้ด</div><button style="padding:10px 22px">ปิด</button>';document.body.appendChild(ov);
+  const v=ov.querySelector('video');let stop=false,stream,rd;
+  const done=()=>{stop=true;try{rd&&rd.reset()}catch(_){}stream&&stream.getTracks().forEach(t=>t.stop());ov.remove()};
+  const got=t=>{if(stop)return;$('kq').value=t;done();klim=100;kRender()};
+  ov.querySelector('button').onclick=done;
+  try{
+    if('BarcodeDetector' in window){
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=stream;await v.play();
+      const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf']});
+      while(!stop){try{const r=await det.detect(v);if(r.length){got(r[0].rawValue);break}}catch(_){}await new Promise(r=>setTimeout(r,200))}
+    }else{
+      await loadZx();
+      const Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.ITF]);h.set(Z.DecodeHintType.TRY_HARDER,true);
+      rd=new Z.BrowserMultiFormatReader(h,200);
+      await rd.decodeFromConstraints({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},v,(r)=>{if(r)got(r.getText())});
+    }
+  }catch(e){done();toast(e&&e.message==='load'?'โหลดตัวอ่านบาร์โค้ดไม่ได้ (ต้องต่ออินเทอร์เน็ต)':'เปิดกล้องไม่ได้ — ตรวจสิทธิ์กล้องของเบราว์เซอร์')}}}
 ['kq','kSt','kSo','kTop'].forEach(id=>$(id).addEventListener(id==='kq'?'input':'change',()=>{klim=100;kRender()}));
 $('kCopy').onclick=async()=>{const head=['แผนก','SKU','ชื่อสินค้า','ผู้ขาย','OH','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','วันเข้า'];
   const txt=[head.join('\t'),...klist.slice(0,5000).map(r=>{const c=cover(r),d=docs[r.k]||{};return[dept(r),r.k,r.n,r.sn,r.o,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,{out:'หมด',low:'ใกล้หมด',ok:'ปกติ'}[kLvl(r)],d.s==='po'?d.eta||'':''].join('\t')})].join('\n');
