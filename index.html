@@ -58,6 +58,33 @@ button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
 .nk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 20px 12px}.nk .card b{display:block;font-size:22px}.nk .card .sm{display:block}
 details.nd{margin:0 20px 12px}details.nd summary{cursor:pointer;font-weight:600;padding:6px 0}details.nd table{min-width:0}
 tr.me td{background:var(--yelb)}
+
+.sbox{display:flex;gap:8px;flex:1;min-width:240px}.sbox input{flex:1;min-width:0}
+@media(hover:none){.side button::after{display:none!important}}
+@media(max-width:700px){
+ header{padding:12px 14px 6px!important}h1{font-size:18px!important;line-height:1.25}#meta{font-size:11.5px!important;line-height:1.4}
+ .main{padding-top:0}
+ .filters{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 10px!important}
+ .filters>input[type=search],.filters>.sbox,.filters>label{grid-column:1/-1;min-width:0}
+ .filters .sp{display:none}.filters select,.filters button{width:100%;min-height:42px}.filters input{min-height:42px;font-size:16px}
+ .chips{flex-wrap:nowrap!important;overflow-x:auto;padding:0 12px 10px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none;padding:7px 14px}
+ .nk .card b{font-size:18px}.tabs{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:0 12px 10px!important}.tab{padding:9px 12px!important}.tab b{font-size:20px}.tab span{font-size:11.5px;line-height:1.25;display:block}.chips .lb{white-space:nowrap}
+ .bar{padding:0 12px 8px!important}.nk{margin:0 12px 12px;grid-template-columns:1fr 1fr}details.nd{margin:0 12px 12px}
+ .wrap{max-height:none!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;border:0!important;margin:0 10px 16px!important}
+ .mt{min-width:0!important;width:100%}.mt thead{display:none}.mt,.mt tbody{display:block}
+ .mt tr{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;position:relative;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(90,84,214,.12);margin:0 0 10px;padding:12px 14px}
+ .mt td{display:block;min-width:0;padding:5px 0!important;border:0!important;text-align:left!important;font-size:14px;white-space:normal!important;background:transparent!important}
+ .mt td::before{content:attr(data-l);display:block;color:var(--mut);font-size:11.5px;margin-bottom:1px}
+ .mt td.nil{display:none}.mt td.wide{grid-column:1/-1}
+ .mt td.lead{grid-column:1/-1;padding:0 66px 8px 0!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important;font-size:15px}
+ .mt td.lead::before,.mt td.ck::before,.mt td.stc::before,.mt td[data-l=""]::before,.mt td[colspan]::before{display:none}
+ .mt td.ck,.mt td.stc{position:absolute;top:10px;padding:0!important}.mt td.stc{right:12px}.mt td.ck{right:54px}
+ .mt input[type=checkbox]{width:24px;height:24px}.mt td.stc .stbtn{font-size:24px;padding:0 4px}
+ .mt td[colspan]{grid-column:1/-1;text-align:center!important}
+ .mt .acts{justify-content:flex-start}.mt .acts button{min-height:40px;padding:6px 12px}
+ .mt td.lead .nm{font-size:15px;font-weight:600;line-height:1.35}
+ .mt tr.me td{background:transparent!important}.mt tr.me{background:var(--yelb)}
+}
 .tab,.wrap,.card{border:0;border-radius:18px;box-shadow:0 2px 10px rgba(90,84,214,.07)}
 .tab{padding:12px 16px}.tab.on{box-shadow:0 0 0 2px var(--pri) inset,0 2px 10px rgba(90,84,214,.1)}
 .chip{border:0;background:#fff;box-shadow:0 1px 4px rgba(90,84,214,.1)}
@@ -200,7 +227,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </div>
 <div id="vStk" style="display:none">
 <div class="filters">
-  <input type="search" id="kq" placeholder="ค้นหา / สแกนบาร์โค้ด / SKU / ชื่อสินค้า / ยี่ห้อ / ผู้ขาย" autocomplete="off" inputmode="search" enterkeyhint="search"><button id="kScan" type="button" title="สแกนบาร์โค้ดด้วยกล้อง" style="display:none;padding:6px 10px">📷</button>
+  <div class="sbox"><input type="search" id="kq" placeholder="ค้นหา / สแกนบาร์โค้ด / SKU / ชื่อสินค้า / ยี่ห้อ / ผู้ขาย" autocomplete="off" inputmode="search" enterkeyhint="search"><button id="kScan" type="button" title="สแกนบาร์โค้ดด้วยกล้อง" style="display:none;padding:6px 10px">📷</button></div>
   <select id="kSt"><option value="">ทุกสถานะสต็อก</option><option value="out">หมด (Avail ≤ 0)</option><option value="low">ใกล้หมด</option><option value="ok">ปกติ</option><option value="old">ค้างสต็อก (ไม่ขายเกิน 14 วัน)</option><option value="inc">มี PO/ของกำลังเข้า</option><option value="po">มี PO กำหนดเข้า (ตามใบ PO)</option><option value="po7">PO เข้าภายใน 7 วัน</option><option value="poo">PO เลยกำหนดแล้ว</option><option value="nopo">ไม่มี PO กำหนดเข้า</option></select>
   <select id="kSo"><option value="m">เรียง: ยอดขาย 30 วัน</option><option value="c">เรียง: พอขายน้อยสุด</option><option value="a">เรียง: Avail น้อยสุด</option><option value="o">เรียง: OH มากสุด</option><option value="n">เรียง: ชื่อสินค้า</option></select>
   <label><input type="checkbox" id="kTop"> เฉพาะ Top 1000</label>
@@ -758,6 +785,18 @@ $('aSave').onclick=async()=>{const o=$('aOld').value,n=$('aNew').value;if(n.leng
 $('uS').onclick=async()=>{const u=$('uU').value.trim(),p=$('uP').value;try{await api('setUser',{username:u,name:$('uN').value.trim(),role:$('uR').value,disabled:$('uD').checked,hash:p?await chash(u,p):''});
   $('uU').value=$('uN').value=$('uP').value='';$('uD').checked=false;$('aErr').style.color='var(--grn)';$('aErr').textContent='บันทึกผู้ใช้แล้ว';loadUsers()}catch(e){$('aErr').style.color='';$('aErr').textContent=e.message}};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* มือถือ: ติดป้ายหัวคอลัมน์ให้แต่ละช่องในตาราง เพื่อแสดงเป็นการ์ด */
+let _mobT=0;
+function mobLabel(){_mobT=0;document.querySelectorAll('#vAlert table,#vAging table,#vIn table,#vStk table,#vNb table').forEach(t=>{
+  if(t.closest('details'))return;t.classList.add('mt');
+  const hs=t.tHead&&t.tHead.rows[0]?[...t.tHead.rows[0].cells].map(h=>h.textContent.trim()):[];
+  const lead=hs.findIndex(h=>h.indexOf('SKU')===0);
+  [...t.tBodies].forEach(tb=>[...tb.rows].forEach(tr=>{if(tr._lb===tr.cells.length)return;tr._lb=tr.cells.length;
+    [...tr.cells].forEach((td,i)=>{if(td.colSpan>1)return;td.dataset.l=hs[i]||'';
+      if(td.querySelector('input[type=checkbox]'))td.classList.add('ck');else if(td.querySelector('.stbtn'))td.classList.add('stc');else if(i===lead)td.classList.add('lead');
+      const tx=td.textContent.trim();if(!td.querySelector('button,input')&&(tx===''||tx==='-'))td.classList.add('nil');else if(tx.length>14||td.querySelector('.acts,button'))td.classList.add('wide')})}))})}
+new MutationObserver(()=>{if(!_mobT)_mobT=requestAnimationFrame(mobLabel)}).observe(document.body,{childList:true,subtree:true});
 (function boot(){
   if(!API){$('lg').classList.add('on');$('lgE').textContent='ยังไม่ได้ตั้งค่า config.js (SA_API) — ดู README';return}
   let a=null;try{a=JSON.parse(localStorage.getItem('sa_auth')||'null')}catch(e){}
