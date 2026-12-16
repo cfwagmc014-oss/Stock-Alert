@@ -273,6 +273,19 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
 .ov.on{display:flex}
 .dlg{background:var(--card);border-radius:12px;padding:20px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
+.ov2{z-index:20}.ov3{z-index:30}.ov4{z-index:40;background:rgba(15,23,42,.55)}
+.trk{background:var(--card);border-radius:16px;padding:22px 28px 18px;text-align:center;min-width:250px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.trk .road{position:relative;height:54px;overflow:hidden;border-bottom:3px dashed var(--line);margin-bottom:12px}
+.trk .truck{position:absolute;bottom:-2px;left:0;font-size:40px;line-height:1;animation:trkgo 1.6s linear infinite;transform:scaleX(-1)}
+.trk .tx{font-weight:700;font-size:15px}
+@keyframes trkgo{0%{left:-50px}100%{left:calc(100% + 10px)}}
+.uhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ulist{display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto}
+.urow{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.urow .ui{flex:1;min-width:0}.urow .ui b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urow .ui span{color:var(--mut);font-size:12px}.urow.off{opacity:.55}
+.urow button{padding:4px 10px;font-size:12px}.urow .dng{color:#b91c1c;border-color:#fca5a5}
+.pw{display:flex;gap:6px;margin-top:3px}.pw input{margin-top:0!important;flex:1}.pw button{padding:0 10px;white-space:nowrap}
 .dlg h2{margin:0 0 4px;font-size:17px}
 .dlg label{display:block;margin-top:10px;font-size:13px;color:var(--mut)}
 .dlg input,.dlg textarea{width:100%;margin-top:3px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
@@ -289,11 +302,20 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <label>เปลี่ยนรหัสผ่าน — รหัสเดิม<input id="aOld" type="password" autocomplete="current-password"></label>
 <label>รหัสใหม่ (อย่างน้อย 6 ตัว)<input id="aNew" type="password" autocomplete="new-password"></label>
 <div class="err" id="aErr"></div>
-<div id="aAdm" style="display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:8px"><b>จัดการผู้ใช้ (ผู้ดูแล)</b><div id="aUsers" class="sm" style="margin:6px 0"></div>
-<div class="row"><div><label>ชื่อผู้ใช้<input id="uU" autocapitalize="none"></label></div><div><label>ชื่อ/แผนกที่แสดง<input id="uN"></label></div></div>
-<div class="row"><div><label>รหัสผ่าน (เว้นว่าง = ไม่เปลี่ยน)<input id="uP" type="password" autocomplete="new-password"></label></div><div><label>สิทธิ์<select id="uR" style="width:100%;margin-top:3px"><option value="user">ผู้ใช้</option><option value="viewer">Viewer (ดูอย่างเดียว)</option><option value="admin">ผู้ดูแล</option></select></label></div></div>
-<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="uD" style="width:auto;margin:0"> ปิดการใช้งานผู้ใช้นี้</label><button id="uS" style="margin-top:8px">บันทึกผู้ใช้</button></div>
+<div id="aAdm" style="display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:8px"><div class="uhd"><b>จัดการผู้ใช้ (ผู้ดูแล)</b><button class="pri" id="uAdd">＋ เพิ่มผู้ใช้</button></div><div id="aUsers" class="ulist"></div></div>
 <div class="ft"><button class="lnk" id="aOut">ออกจากระบบ</button><button id="aClose">ปิด</button><button class="pri" id="aSave">เปลี่ยนรหัสผ่าน</button></div></div></div>
+<div class="ov ov2" id="ovU"><div class="dlg">
+  <h2 id="uTitle">เพิ่มผู้ใช้</h2><div class="sm" id="uSub"></div>
+  <label>ชื่อผู้ใช้ (Username)<input id="uU" autocapitalize="none" autocomplete="off" placeholder="a-z 0-9 . _ - (2–30 ตัว)"></label>
+  <label>ชื่อ / แผนกที่แสดง<input id="uN" autocomplete="off" placeholder="เช่น แผนก Fresh 1"></label>
+  <label>สิทธิ์การใช้งาน<select id="uR" style="width:100%;margin-top:3px"><option value="user">ผู้ใช้ (บันทึกข้อมูลได้)</option><option value="viewer">Viewer (ดูอย่างเดียว)</option><option value="admin">ผู้ดูแล (จัดการผู้ใช้ได้)</option></select></label>
+  <label id="uPl">รหัสผ่าน<div class="pw"><input id="uP" type="password" autocomplete="new-password"><button type="button" id="uEye" title="แสดง/ซ่อนรหัส">👁</button><button type="button" id="uGen" title="สร้างรหัสตามรูปแบบ username-ตัวเลข 4 หลัก">สุ่มรหัส</button></div></label>
+  <div class="sm" id="uPh"></div>
+  <div class="err" id="uErr"></div>
+  <div class="ft"><button id="uCancel">ยกเลิก</button><button class="pri" id="uS">บันทึก</button></div>
+</div></div>
+<div class="ov ov3" id="ovC"><div class="dlg" style="max-width:380px"><h2 id="cT"></h2><div id="cM" style="margin-top:6px;font-size:14px;line-height:1.5"></div><div class="ft"><button id="cNo">ยกเลิก</button><button class="pri" id="cYes">ยืนยัน</button></div></div></div>
+<div class="ov ov4" id="ovT"><div class="trk"><div class="road"><span class="truck">🚚</span></div><div class="tx">กำลังบันทึกข้อมูล…</div><div class="sm">กรุณารอสักครู่ ห้ามปิดหน้านี้</div></div></div>
 <div class="ov" id="ov"><div class="dlg">
   <h2 id="dTitle">บันทึกสถานะ</h2><div class="sm" id="dSub"></div>
   <label id="stBox">สถานะ<select id="fSt" style="width:100%;margin-top:3px"><option value="ordered">สั่งแล้ว (ระบุวันเข้า)</option><option value="wait">รอผู้ขายตอบ</option><option value="no">ไม่สั่ง (เช่น เลิกขาย / ตามฤดูกาล)</option></select></label>
@@ -398,7 +420,15 @@ function render(){
 const API=(window.SA_API||'').trim();let AUTH=null;
 const sha256=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const chash=(u,p)=>sha256(u.toLowerCase().trim()+':'+p);
-async function api(action,payload){
+const MUTS=new Set(['save','saveMany','remove','passwd','setUser']);let inFlow=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function flow(fn){
+  if(inFlow)throw new Error('กำลังบันทึกอยู่ กรุณารอสักครู่');
+  inFlow=true;$('ovT').classList.add('on');const t0=Date.now();
+  try{return await fn()}finally{const d=Date.now()-t0;if(d<700)await wait(700-d);inFlow=false;$('ovT').classList.remove('on')}
+}
+function api(action,payload){return MUTS.has(action)&&!inFlow?flow(()=>rawApi(action,payload)):rawApi(action,payload)}
+async function rawApi(action,payload){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:AUTH&&AUTH.token,...payload})});
   const j=await r.json();
   if(!j.ok&&j.error==='auth'){doLogout(true);throw new Error(j.msg||'หมดเวลา')}
@@ -814,14 +844,59 @@ $('lgF').onsubmit=async ev=>{ev.preventDefault();$('lgB').disabled=true;$('lgE')
   }catch(e){$('lgE').textContent=e.message||'เข้าสู่ระบบไม่สำเร็จ'}
   $('lgB').disabled=false};
 /* account dialog */
-async function loadUsers(){try{const r=await api('users');$('aUsers').innerHTML=r.users.map(u=>`<div>${esc(u.u)} · ${esc(u.name)} · ${u.role==='admin'?'ผู้ดูแล':u.role==='viewer'?'Viewer':'ผู้ใช้'}${u.disabled?' · <i>ปิดใช้งาน</i>':''}</div>`).join('')}catch(e){}}
+let USERS=[];
+const RL=r=>r==='admin'?'ผู้ดูแล':r==='viewer'?'Viewer (ดูอย่างเดียว)':'ผู้ใช้';
+function renderUsers(){$('aUsers').innerHTML=USERS.map((u,i)=>`<div class="urow ${u.disabled?'off':''}"><div class="ui"><b>${esc(u.name||u.u)}${u.disabled?' <i>(ปิดใช้งาน)</i>':''}</b><span>${esc(u.u)} · ${RL(u.role)}</span></div><button data-ue="${i}">แก้ไข</button>${AUTH&&u.u===AUTH.u?'':`<button class="${u.disabled?'':'dng'}" data-ud="${i}">${u.disabled?'เปิดใช้งาน':'ปิดใช้งาน'}</button>`}</div>`).join('')}
+async function loadUsers(){try{const r=await api('users');USERS=r.users;renderUsers()}catch(e){}}
+function askC(t,m,ok){return new Promise(res=>{$('cT').textContent=t;$('cM').innerHTML=m;$('cYes').textContent=ok||'ยืนยัน';$('ovC').classList.add('on');const d=v=>{$('ovC').classList.remove('on');$('cYes').onclick=$('cNo').onclick=null;res(v)};$('cYes').onclick=()=>d(true);$('cNo').onclick=()=>d(false)})}
+let uEdit=null;
+function openUser(i){
+  uEdit=i==null?null:USERS[i];const e=uEdit;
+  $('uTitle').textContent=e?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้';$('uSub').textContent=e?'แก้ไขข้อมูลของ '+e.u:'กรอกข้อมูลผู้ใช้ใหม่';
+  $('uU').value=e?e.u:'';$('uN').value=e?(e.name||''):'';$('uR').value=e?e.role:'user';$('uP').value='';$('uP').type='password';
+  $('uPl').firstChild.textContent=e?'รหัสผ่านใหม่':'รหัสผ่าน *';
+  $('uPh').textContent=e?'เว้นว่าง = ไม่เปลี่ยนรหัสผ่าน · ถ้าเปลี่ยน Username ต้องตั้งรหัสผ่านใหม่ด้วย (รหัสผูกกับชื่อผู้ใช้)':'อย่างน้อย 6 ตัว';
+  $('uErr').textContent='';$('ovU').classList.add('on');setTimeout(()=>$(e?'uN':'uU').focus(),50);
+}
+$('uAdd').onclick=()=>openUser(null);
+$('uCancel').onclick=()=>$('ovU').classList.remove('on');
+$('uEye').onclick=()=>{$('uP').type=$('uP').type==='password'?'text':'password'};
+$('uGen').onclick=()=>{const u=$('uU').value.trim().toLowerCase();if(!u){$('uErr').textContent='กรอก Username ก่อนสุ่มรหัส';return}$('uErr').textContent='';$('uP').type='text';$('uP').value=u+'-'+String(Math.floor(1000+Math.random()*9000))};
+$('aUsers').addEventListener('click',async e=>{
+  const be=e.target.closest('[data-ue]'),bd=e.target.closest('[data-ud]');
+  if(be)return openUser(+be.dataset.ue);
+  if(bd){
+    const u=USERS[+bd.dataset.ud];if(!u)return;const dis=!u.disabled;
+    if(!await askC(dis?'ปิดการใช้งานผู้ใช้':'เปิดการใช้งานผู้ใช้',dis?`ต้องการ<b>ปิดการใช้งาน</b> ${esc(u.name||u.u)} (${esc(u.u)}) ใช่ไหม?<br><span class="sm">ผู้ใช้นี้จะเข้าสู่ระบบไม่ได้ เปิดกลับได้ภายหลัง</span>`:`ต้องการ<b>เปิดการใช้งาน</b> ${esc(u.name||u.u)} (${esc(u.u)}) อีกครั้งใช่ไหม?`,dis?'ปิดการใช้งาน':'เปิดการใช้งาน'))return;
+    try{await api('setUser',{username:u.u,name:u.name,role:u.role,disabled:dis,hash:''});$('aErr').style.color='var(--grn)';$('aErr').textContent=(dis?'ปิดการใช้งาน ':'เปิดการใช้งาน ')+u.u+' แล้ว';await loadUsers()}catch(er){$('aErr').style.color='';$('aErr').textContent=er.message}
+  }
+});
+$('uS').onclick=async()=>{
+  if(inFlow)return;
+  const u=$('uU').value.trim().toLowerCase(),nm=$('uN').value.trim(),p=$('uP').value,role=$('uR').value,old=uEdit;
+  const err=m=>{$('uErr').textContent=m};
+  if(!/^[a-z0-9._-]{2,30}$/.test(u))return err('Username ใช้ได้เฉพาะ a-z 0-9 . _ - (2–30 ตัว)');
+  if(!nm)return err('กรุณากรอกชื่อ / แผนกที่แสดง');
+  const renamed=old&&old.u!==u;
+  if(!old&&USERS.some(x=>x.u===u))return err('มี Username นี้อยู่แล้ว');
+  if(renamed&&USERS.some(x=>x.u===u))return err('Username ใหม่ซ้ำกับผู้ใช้อื่น');
+  if((!old||renamed)&&p.length<6)return err(renamed?'เปลี่ยน Username ต้องตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัว)':'กรุณาตั้งรหัสผ่าน (อย่างน้อย 6 ตัว)');
+  if(p&&p.length<6)return err('รหัสผ่านต้องอย่างน้อย 6 ตัว');
+  if(renamed&&AUTH&&old.u===AUTH.u)return err('ไม่สามารถเปลี่ยน Username ของบัญชีที่กำลังใช้งานอยู่');
+  if(renamed&&!await askC('เปลี่ยน Username','ระบบจะ<b>สร้างบัญชีใหม่ '+esc(u)+'</b> และ<b>ปิดการใช้งานบัญชีเดิม '+esc(old.u)+'</b> ต้องการดำเนินการต่อใช่ไหม?','ดำเนินการ'))return;
+  try{
+    await flow(async()=>{
+      await rawApi('setUser',{username:u,name:nm,role,disabled:old&&!renamed?!!old.disabled:false,hash:p?await chash(u,p):''});
+      if(renamed)await rawApi('setUser',{username:old.u,name:old.name,role:old.role,disabled:true,hash:''});
+    });
+    $('ovU').classList.remove('on');$('aErr').style.color='var(--grn)';$('aErr').textContent=old?'บันทึกการแก้ไขแล้ว':'เพิ่มผู้ใช้ '+u+' แล้ว';await loadUsers();
+  }catch(e){err(e.message)}
+};
 $('sAcc').onclick=()=>{if(!AUTH)return;$('aWho').textContent=AUTH.name;$('aRole').textContent=AUTH.u+' · '+(AUTH.role==='admin'?'ผู้ดูแล':AUTH.role==='viewer'?'Viewer (ดูอย่างเดียว)':'ผู้ใช้');$('aErr').textContent='';$('aAdm').style.display=AUTH.role==='admin'?'':'none';if(AUTH.role==='admin')loadUsers();$('ovA').classList.add('on')};
 $('aClose').onclick=()=>$('ovA').classList.remove('on');$('aOut').onclick=()=>doLogout(false);
 $('aSave').onclick=async()=>{const o=$('aOld').value,n=$('aNew').value;if(n.length<6){$('aErr').textContent='รหัสใหม่ต้องอย่างน้อย 6 ตัว';return}
   try{await api('passwd',{oldHash:await chash(AUTH.u,o),newHash:await chash(AUTH.u,n)});$('aErr').style.color='var(--grn)';$('aErr').textContent='เปลี่ยนรหัสผ่านแล้ว';$('aOld').value=$('aNew').value=''}
   catch(e){$('aErr').style.color='';$('aErr').textContent=e.message}};
-$('uS').onclick=async()=>{const u=$('uU').value.trim(),p=$('uP').value;try{await api('setUser',{username:u,name:$('uN').value.trim(),role:$('uR').value,disabled:$('uD').checked,hash:p?await chash(u,p):''});
-  $('uU').value=$('uN').value=$('uP').value='';$('uD').checked=false;$('aErr').style.color='var(--grn)';$('aErr').textContent='บันทึกผู้ใช้แล้ว';loadUsers()}catch(e){$('aErr').style.color='';$('aErr').textContent=e.message}};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* มือถือ: ติดป้ายหัวคอลัมน์ให้แต่ละช่องในตาราง เพื่อแสดงเป็นการ์ด */
