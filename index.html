@@ -323,6 +323,8 @@ const D_=()=>Math.max(1,+$('thr').value||7);
 /* days of cover from 30-day net sales */
 const cover=r=>r.a<=0?0:(r.q>0?r.a/(r.q/(META.days||30)):Infinity);
 const LSL=n=>n===1?'เมื่อวาน':n===3?'≤ 3 วัน':n===7?'≤ 7 วัน':n===14?'≤ 14 วัน':n===30?'≤ 30 วัน':'ไม่มียอดขายเกิน 30 วัน';
+const LBL={90:'ขายล่าสุด 31–90 วัน',180:'ขายล่าสุด 91–180 วัน',365:'ขายล่าสุด 181–365 วัน',999:'เกิน 1 ปี / ไม่เคยขาย'};
+const LSX=r=>{if(r.lsd){const n=-dayDiff(r.lsd);return fmtD(r.lsd)+(n>0?' ('+n+' วันก่อน)':'')}const l=r.ls||99;if(l<99)return LSL(l);return LBL[r.lb]||LSL(99)};
 function lvlOf(r){
   if(!(r.q>0)&&!$('nosale').checked)return'';
   if(r.a<=0)return'out';
@@ -383,7 +385,7 @@ function render(){
     <td class="n"><b>${fmt(r.a)}</b> <span class="sm">${esc(r.u)}</span></td>
     <td class="n">${r.q>0?(r.a<=0?'0 วัน':Number.isFinite(c)?fmt(c)+' วัน':'-'):'<span class="sm">ไม่มียอดขาย</span>'}</td>
     <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td>
-    <td class="sm" style="white-space:nowrap">${r.ls===1?'<b style="color:#15803d">เมื่อวาน</b>':esc(LSL(r.ls||99))}</td>
+    <td class="sm" style="white-space:nowrap">${r.ls===1&&!r.lsd?'<b style="color:#15803d">เมื่อวาน</b>':esc(LSX(r))}</td>
     <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
     <td><span class="pill p-${s}">${STL[s]}</span></td><td>${info}${poTag(r,d)}</td><td><div class="acts">${act}</div></td></tr>`;}).join(''):`<tr><td colspan="13" class="empty">ไม่มีรายการในแท็บนี้ 🎉</td></tr>`;
   $('more').innerHTML=list.length>lim?`<button id="btnMore">แสดงเพิ่ม (เหลืออีก ${(list.length-lim).toLocaleString('th-TH')})</button>`:'';
@@ -469,7 +471,7 @@ $('btnBulk').onclick=()=>{if(sel.size>400&&!confirm('เลือก '+sel.size+
 ['q','lvl','thr','top','nosale','star','lsf','pof'].forEach(id=>$(id).addEventListener(id==='q'||id==='thr'?'input':'change',()=>{lim=100;render()}));
 $('btnCopy').onclick=async()=>{
   const head=['แผนก','Top','SKU','ชื่อสินค้า','ผู้ขาย','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','เลขที่ PO','วันเข้า','ผู้ยืนยัน'];
-  const rows=list.slice(0,3000).map(({r,s})=>{const d=docs[r.k]||{},c=cover(r);return[dept(r),r.rk||'',r.k,r.n,r.sn,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,STL[s],d.po||'',d.eta||'',d.by||''].join('\t')});
+  const rows=list.slice(0,3000).map(({r,s})=>{const d=docs[r.k]||{},c=cover(r);return[dept(r),r.rk||'',r.k,r.n,r.sn,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSX(r),r.p,r.d,STL[s],d.po||'',d.eta||'',d.by||''].join('\t')});
   const txt=[head.join('\t'),...rows].join('\n');
   try{await navigator.clipboard.writeText(txt);$('cnt').textContent='คัดลอก '+rows.length+' แถวแล้ว — วางใน Excel ได้เลย'}
   catch(e){$('banner').style.display='block';$('banner').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้ — ให้ลากเลือกตารางแล้วคัดลอกเอง'}
@@ -513,7 +515,7 @@ function gRender(){
   <td><div>${esc(r.sn)}</div><div class="sm">${esc(r.sc)}</div></td><td>${esc(dept(r))}</td>
   <td class="n"><b>${fmt(r.o)}</b> <span class="sm">${esc(r.u)}</span></td><td class="n">${fmt(r.a)}</td>
   <td class="n">${r.w?fmt(r.w):'-'}</td><td class="n"><b>${r.w?Math.round(r.o*r.w).toLocaleString('th-TH'):'-'}</b></td>
-  <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSL(r.ls||99))}</td>
+  <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSX(r))}</td>
   <td class="n">${r.p?fmt(r.p):'-'}</td></tr>`).join('')||'<tr><td colspan="10" class="sm" style="padding:20px;text-align:center">ไม่มีรายการ</td></tr>';
   $('gMore').innerHTML=glist.length>glim?`<button id="gMoreB">แสดงเพิ่ม (เหลือ ${(glist.length-glim).toLocaleString('th-TH')})</button>`:'';
   const b=$('gMoreB');if(b)b.onclick=()=>{glim+=200;gRender()};
@@ -522,7 +524,7 @@ $('gChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;GV=c.data
 ['gAge','gq','gMin'].forEach(id=>$(id).addEventListener(id==='gq'||id==='gMin'?'input':'change',()=>{glim=100;gRender()}));
 $('gCopy').onclick=async()=>{
   const head=['แผนก','SKU','ชื่อสินค้า','ผู้ขาย','OH','Avail','ต้นทุน','มูลค่าสต็อก','ยอดขาย30วัน','ขายล่าสุด','P/O On'];
-  const txt=[head.join('\t'),...glist.slice(0,5000).map(r=>[dept(r),r.k,r.n,r.sn,r.o,r.a,r.w||0,Math.round(r.o*(r.w||0)),r.m||0,LSL(r.ls||99),r.p].join('\t'))].join('\n');
+  const txt=[head.join('\t'),...glist.slice(0,5000).map(r=>[dept(r),r.k,r.n,r.sn,r.o,r.a,r.w||0,Math.round(r.o*(r.w||0)),r.m||0,LSX(r),r.p].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(txt);$('gCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('gCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}
 };
 
@@ -608,7 +610,7 @@ function kRender(){
     <td class="n">${r.ip>0?`<b style="color:var(--red)">${baht(r.ip)}</b><div class="sm">โปรโมชั่น</div>`:'-'}</td>
     <td class="n">${fmt(r.o)} <span class="sm">${esc(r.u)}</span></td><td class="n"><b>${fmt(r.a)}</b></td>
     <td class="n">${r.q>0?(r.a<=0?'0 วัน':Number.isFinite(c)?fmt(c)+' วัน':'-'):'<span class="sm">ไม่มียอดขาย</span>'}</td>
-    <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSL(r.ls||99))}</td>
+    <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSX(r))}</td>
     <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
     <td><span class="pill ${l==='out'?'p-out':l==='low'?'p-low':'p-closed'}">${l==='out'?'หมด':l==='low'?'ใกล้หมด':'ปกติ'}</span></td>
     <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:(r.e?`<b>${fmtD(r.e)}</b><div>${esc(r.pn||'')} (PO)</div>`:(r.ch?'<span class="sm">สั่งผ่านลังแม่</span>':'-'))}${d.s==='po'&&r.e&&r.e!==d.eta?`<div><span class="pill p-over">PO ${fmtD(r.e)}</span></div>`:''}</td></tr>`}).join('')||'<tr><td colspan="14" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
@@ -642,7 +644,7 @@ b.onclick=async()=>{
   }catch(e){done();toast(e&&e.message==='load'?'โหลดตัวอ่านบาร์โค้ดไม่ได้ (ต้องต่ออินเทอร์เน็ต)':'เปิดกล้องไม่ได้ — ตรวจสิทธิ์กล้องของเบราว์เซอร์')}}}
 ['kq','kSt','kSo','kTop','kCh'].forEach(id=>$(id).addEventListener(id==='kq'?'input':'change',()=>{klim=100;kRender()}));
 $('kCopy').onclick=async()=>{const head=['แผนก','SKU','ชื่อสินค้า','ผู้ขาย','ราคาปัจจุบัน','ราคาปกติ','ราคาโปร','OH','Avail','พอขาย(วัน)','ยอดขาย30วัน','ขายล่าสุด','P/O On','P/D On','สถานะ','วันเข้า'];
-  const txt=[head.join('\t'),...klist.slice(0,5000).map(r=>{const c=cover(r),d=docs[r.k]||{};return[dept(r),r.k,r.n,r.sn,r.pp||'',r.p1||'',r.ip||'',r.o,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSL(r.ls||99),r.p,r.d,{out:'หมด',low:'ใกล้หมด',ok:'ปกติ'}[kLvl(r)],d.s==='po'?d.eta||'':''].join('\t')})].join('\n');
+  const txt=[head.join('\t'),...klist.slice(0,5000).map(r=>{const c=cover(r),d=docs[r.k]||{};return[dept(r),r.k,r.n,r.sn,r.pp||'',r.p1||'',r.ip||'',r.o,r.a,Number.isFinite(c)?Math.round(c*10)/10:'',r.m||0,LSX(r),r.p,r.d,{out:'หมด',low:'ใกล้หมด',ok:'ปกติ'}[kLvl(r)],d.s==='po'?d.eta||'':''].join('\t')})].join('\n');
   try{await navigator.clipboard.writeText(txt);$('kCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('kCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
 
 /* ---------- Aging NBS view ---------- */
@@ -759,7 +761,7 @@ function ovRender(){
     <div class="kpi"><span class="ar" style="color:var(--org)">≠</span><div><b>${chk.diff}</b><small>วันเข้าที่แผนกยืนยัน ไม่ตรงกับ PO</small></div></div>
     <div class="kpi"><span class="ar" style="color:var(--pri)">✓</span><div><b>${chk.po}</b><small>หมดสต็อก แต่มี PO กำลังเข้า (เร็วสุด ${chk.min?fmtD(chk.min):'-'})</small></div></div></div>
   <div class="card c4"><h3>เร่งด่วน: Top 1000 หมดสต็อก ยังไม่มีสถานะ PO <button id="ovAll" class="pri" style="padding:4px 14px">ดูรายละเอียดทั้งหมด →</button></h3>
-    <div class="ul">${urg.map(r=>`<div class="ur"><span class="rk">Top ${r.rk}</span><span class="nm2">${esc(r.n)}<small>${esc(r.k)} · ${esc(dept(r))} · ${esc(r.sn)}</small></span><span class="ls">${r.ls===1?'ขายเมื่อวาน':esc(LSL(r.ls||99))}</span><b>฿${Math.round(r.m||0).toLocaleString('th-TH')}</b></div>`).join('')||'<div class="sm">ไม่มีรายการ 🎉</div>'}</div></div>`;
+    <div class="ul">${urg.map(r=>`<div class="ur"><span class="rk">Top ${r.rk}</span><span class="nm2">${esc(r.n)}<small>${esc(r.k)} · ${esc(dept(r))} · ${esc(r.sn)}</small></span><span class="ls">${r.ls===1?'ขายเมื่อวาน':esc(LSX(r))}</span><b>฿${Math.round(r.m||0).toLocaleString('th-TH')}</b></div>`).join('')||'<div class="sm">ไม่มีรายการ 🎉</div>'}</div></div>`;
   $('ovg').querySelectorAll('i[data-eta]').forEach(i=>i.onclick=()=>{EDATE=i.dataset.eta;EV='';$('eDate').value=EDATE;setView('E')});
   $('cPrev').onclick=()=>{CM.setMonth(CM.getMonth()-1);ovRender()};$('cNext').onclick=()=>{CM.setMonth(CM.getMonth()+1);ovRender()};
   $('ovGo').onclick=()=>{tab='need';$('lvl').value='';lim=100;setView('A')};$('ovAll').onclick=()=>{tab='all';lim=100;setView('A')};
