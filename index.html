@@ -156,7 +156,7 @@ thead th{background:#f1f2fd!important;color:#5d6290}
 .tab b{display:block;font-size:22px;line-height:1.2}
 .tab span{font-size:12px;color:var(--mut)}
 .tab.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
-.tab.t-need b,.tab.t-over b{color:var(--red)}.tab.t-wait b{color:var(--org)}.tab.t-conf b{color:var(--blu)}.tab.t-rec b,.tab.t-closed b{color:var(--grn)}
+.tab.t-need b,.tab.t-over b{color:var(--red)}.tab.t-wait b{color:var(--org)}.tab.t-conf b{color:var(--blu)}.tab.t-hold b{color:#6d28d9}#btnBulk,#btnAllF,#btnClr,#chkAll,input[data-s]{display:none!important}.tab.t-rec b,.tab.t-closed b{color:var(--grn)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 10px;align-items:center}
 .chips .lb{font-size:12px;color:var(--mut);margin-right:4px}
 .chip{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px}
@@ -194,7 +194,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nm{font-weight:500}.sm{font-size:12px;color:var(--mut)}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;white-space:nowrap}
 .p-out{background:var(--redb);color:var(--red)}.p-low{background:var(--yelb);color:var(--yel)}.p-top{background:var(--blub);color:var(--blu);margin-right:4px}
-.p-need{background:var(--redb);color:var(--red)}.p-wait{background:var(--orgb);color:var(--org)}.p-conf{background:var(--blub);color:var(--blu)}.p-over{background:var(--red);color:#fff}.p-rec,.p-closed{background:var(--grnb);color:var(--grn)}
+.p-need{background:var(--redb);color:var(--red)}.p-wait{background:var(--orgb);color:var(--org)}.p-conf{background:var(--blub);color:var(--blu)}.p-hold{background:#ede9fe;color:#6d28d9}.p-over{background:var(--red);color:#fff}.p-rec,.p-closed{background:var(--grnb);color:var(--grn)}
 .stbtn{background:none;border:none;font-size:16px;padding:0 4px;color:var(--mut)}.stbtn.on{color:#e0a800}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .acts button{padding:3px 9px;font-size:12px}
@@ -295,22 +295,23 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="uD" style="width:auto;margin:0"> ปิดการใช้งานผู้ใช้นี้</label><button id="uS" style="margin-top:8px">บันทึกผู้ใช้</button></div>
 <div class="ft"><button class="lnk" id="aOut">ออกจากระบบ</button><button id="aClose">ปิด</button><button class="pri" id="aSave">เปลี่ยนรหัสผ่าน</button></div></div></div>
 <div class="ov" id="ov"><div class="dlg">
-  <h2 id="dTitle">ยืนยันเปิด PO</h2><div class="sm" id="dSub"></div>
-  <div class="row"><div><label>เลขที่ PO<input id="fPo" placeholder="เช่น PO2612xxxx"></label></div>
+  <h2 id="dTitle">บันทึกสถานะ</h2><div class="sm" id="dSub"></div>
+  <label id="stBox">สถานะ<select id="fSt" style="width:100%;margin-top:3px"><option value="ordered">สั่งแล้ว (ระบุวันเข้า)</option><option value="wait">รอผู้ขายตอบ</option><option value="no">ไม่สั่ง (เช่น เลิกขาย / ตามฤดูกาล)</option></select></label>
+  <div id="poBox"><div class="row"><div><label>เลขที่ PO<input id="fPo" placeholder="เช่น PO2612xxxx"></label></div>
   <div id="qtyBox"><label>จำนวนสั่ง<input id="fQty" type="number" min="0" step="any"></label></div></div>
-  <label>กำหนดวันสินค้าเข้า *<input id="fEta" type="date"></label>
-  <label>ผู้ยืนยัน / แผนก *<input id="fBy" placeholder="เช่น แผนกจัดซื้อ Fresh – คุณสมชาย"></label>
+  <label>กำหนดวันสินค้าเข้า *<input id="fEta" type="date"></label></div>
+  <label>ผู้บันทึก / แผนก *<input id="fBy" placeholder="เช่น แผนกจัดซื้อ Fresh – คุณสมชาย"></label>
   <label>หมายเหตุ<textarea id="fNote" rows="2" placeholder="เช่น ผู้ขายแจ้งส่งรอบวันพฤหัส"></textarea></label>
   <div class="err" id="dErr"></div>
-  <div class="ft"><button class="lnk" id="dDel" style="display:none">ยกเลิกการยืนยัน PO</button><button id="dCancel">ปิด</button><button class="pri" id="dSave">บันทึก</button></div>
+  <div class="ft"><button class="lnk" id="dDel" style="display:none">ยกเลิกการบันทึก</button><button id="dCancel">ปิด</button><button class="pri" id="dSave">บันทึก</button></div>
 </div></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*10)/10).toLocaleString('th-TH');
-const TABS=[['all','ทั้งหมดที่ต้องดำเนินการ',''],['need','ต้องเปิด PO','t-need'],['wait','มียอดสั่ง/โอนเข้า แต่ไม่พบวันที่ใน PO','t-wait'],['conf','มี PO รอของเข้า','t-conf'],['over','เลยกำหนดวันเข้า','t-over'],['rec','สต็อกกลับมาแล้ว รอปิดงาน','t-rec'],['closed','ปิดงานแล้ว','t-closed']];
-const STL={need:'ต้องเปิด PO',wait:'รอกำหนดวันเข้า',conf:'ยืนยันแล้ว',over:'เลยกำหนด',rec:'สต็อกกลับมา',closed:'ปิดงานแล้ว'};
+const TABS=[['all','ทั้งหมดที่ต้องดำเนินการ',''],['need','ต้องเปิด PO','t-need'],['wait','มียอดสั่ง/โอนเข้า แต่ไม่พบวันที่ใน PO','t-wait'],['hold','แผนกบันทึกสถานะแล้ว (ยังไม่มี PO)','t-hold'],['conf','มี PO รอของเข้า','t-conf'],['over','เลยกำหนดวันเข้า','t-over'],['rec','สต็อกกลับมาแล้ว รอปิดงาน','t-rec'],['closed','ปิดงานแล้ว','t-closed']];
+const STL={hold:'บันทึกสถานะแล้ว',need:'ต้องเปิด PO',wait:'รอกำหนดวันเข้า',conf:'ยืนยันแล้ว',over:'เลยกำหนด',rec:'สต็อกกลับมา',closed:'ปิดงานแล้ว'};
 const DEPT={'10':'Fresh 1','20':'Fresh 2','30':'Dry 1','40':'Dry 2','50':'Dry 3','60':'Non-Food'};
 const DL=['Fresh 1','Fresh 2','Dry 1','Dry 2','Dry 3','Non-Food','อื่นๆ'];
 const dept=r=>{const v=String(r.v||'');return DEPT[v]||DEPT[v.charAt(1)+'0']||'อื่นๆ'};
@@ -334,6 +335,7 @@ function stateOf(r,l){
   if(d&&d.s==='po'){if(!l)return'rec';return d.eta&&d.eta<todayStr()?'over':'conf';}
   if(!l)return'ok';
   if(r.e)return r.e<todayStr()?'over':'conf';
+  if(d&&d.s==='hold')return'hold';
   return inc?'wait':'need';
 }
 function baseRows(){
@@ -346,7 +348,7 @@ function baseRows(){
     if(q&&!(r.k+' '+r.n+' '+r.b+' '+r.sn+' '+r.sc+' '+r.c+' '+dept(r)).toLowerCase().includes(q))return false;
     return true;});
 }
-const ORD={over:0,need:1,wait:2,conf:3,rec:4,closed:5};
+const ORD={over:0,need:1,wait:2,hold:2.5,conf:3,rec:4,closed:5};
 const starOf=x=>(docs[x.r.k]&&docs[x.r.k].star)?1:0;
 function compute(){
   const lv=$('lvl').value;
@@ -354,7 +356,7 @@ function compute(){
   const cc={'':0};DL.forEach(k=>cc[k]=0);
   base.forEach(x=>{if(x.s==='need'||x.s==='wait'||x.s==='over'){cc['']++;cc[dept(x.r)]++}});
   const b2=DV?base.filter(x=>dept(x.r)===DV):base;
-  const cnt={all:0,need:0,wait:0,conf:0,over:0,rec:0,closed:0};
+  const cnt={all:0,need:0,wait:0,hold:0,conf:0,over:0,rec:0,closed:0};
   b2.forEach(x=>{cnt[x.s]++;if(x.s!=='closed')cnt.all++;});
   list=b2.filter(x=>tab==='all'?x.s!=='closed':x.s===tab);
   list.sort((a,b)=>starOf(b)-starOf(a)||ORD[a.s]-ORD[b.s]||((b.r.rk>0)-(a.r.rk>0))||((a.l==='out'?0:1)-(b.l==='out'?0:1))||(cover(a.r)-cover(b.r))||((b.r.m||0)-(a.r.m||0)));
@@ -367,9 +369,10 @@ function render(){
   const rows=list.slice(0,lim);
   $('tb').innerHTML=rows.length?rows.map(({r,l,s})=>{
     const d=docs[r.k]||{},c=cover(r);
-    const info=d.s==='po'?`<div>${esc(d.po||'ไม่ระบุเลข PO')}${d.qty?' · '+fmt(d.qty)+' '+esc(r.u):''}</div><div><b>เข้า ${fmtD(d.eta)}</b>${(d.h&&d.h.length>1)?` <span class="sm">(เลื่อน ${d.h.length-1} ครั้ง)</span>`:''}</div><div class="sm">${esc(d.by||'')}${d.note?' · '+esc(d.note):''}</div>`:(s==='closed'?`<div class="sm">ปิดโดย ${esc(d.by||'')}</div>`:(r.e?`<div>${esc(r.pn||'')}${r.pq?' · '+fmt(r.pq)+' '+esc(r.u):''}</div><div><b>เข้า ${fmtD(r.e)}</b></div><div class="sm">PO จากระบบ CHGMerch</div>`:''));
+    const info=d.s==='po'?`<div>${esc(d.po||'ไม่ระบุเลข PO')}${d.qty?' · '+fmt(d.qty)+' '+esc(r.u):''}</div><div><b>เข้า ${fmtD(d.eta)}</b>${(d.h&&d.h.length>1)?` <span class="sm">(เลื่อน ${d.h.length-1} ครั้ง)</span>`:''}</div><div class="sm">${esc(d.by||'')}${d.note?' · '+esc(d.note):''}</div>`:(s==='closed'?`<div class="sm">ปิดโดย ${esc(d.by||'')}</div>`:(d.s==='hold'?`<div><b>${d.why==='no'?'ไม่สั่ง':'รอผู้ขายตอบ'}</b>${d.eta?' · คาดว่าเข้า '+fmtD(d.eta):''}</div><div class="sm">${esc(d.by||'')}${d.note?' · '+esc(d.note):''}</div>`:r.e?`<div>${esc(r.pn||'')}${r.pq?' · '+fmt(r.pq)+' '+esc(r.u):''}</div><div><b>เข้า ${fmtD(r.e)}</b></div><div class="sm">PO จากระบบ CHGMerch</div>`:''));
     let act='';
-    if(s==='need'||s==='wait')act=`<button class="pri" data-a="po" data-k="${esc(r.k)}">ยืนยัน PO / วันเข้า</button>`;
+    if(s==='need'||s==='wait')act=`<button class="pri" data-a="po" data-k="${esc(r.k)}">บันทึกสถานะ</button>`;
+    else if(s==='hold')act=`<button data-a="po" data-k="${esc(r.k)}">แก้ไขสถานะ</button>`;
     else if(s==='conf'||s==='over')act=`<button data-a="po" data-k="${esc(r.k)}">เลื่อนวันเข้า</button><button data-a="close" data-k="${esc(r.k)}">รับของแล้ว</button>`;
     else if(s==='rec')act=`<button class="pri" data-a="close" data-k="${esc(r.k)}">ปิดงาน</button><button data-a="po" data-k="${esc(r.k)}">แก้ไข</button>`;
     return `<tr><td><input type="checkbox" data-s="${esc(r.k)}" ${sel.has(r.k)?'checked':''}></td>
@@ -406,26 +409,32 @@ async function remove(k){delete docs[k];await api('remove',{sku:k})}
 /* ---------- dialog ---------- */
 function openDlg(keys){
   dlgKeys=keys;const one=keys.length===1,r=DATA.find(x=>x.k===keys[0]),d=docs[keys[0]]||{};
-  $('dTitle').textContent=one?((d.s==='po'||r.e)?'แก้ไข / เลื่อนวันเข้า':'ยืนยันเปิด PO'):`ยืนยัน PO ${keys.length} รายการ`;
+  const isPo=d.s==='po'||!!r.e;$('stBox').style.display=isPo?'none':'';$('fSt').value=d.s==='hold'?(d.why||'wait'):'ordered';$('dTitle').textContent=isPo?'แก้ไข / เลื่อนวันเข้า':'บันทึกสถานะ';stSync();
   $('dSub').textContent=one?`${r.k} · ${r.n}`:'ใช้เลข PO และวันเข้าเดียวกันกับทุกรายการที่เลือก';
   $('qtyBox').style.display=one?'':'none';
   $('fPo').value=one?(d.po||r.pn||''):'';$('fQty').value=one?(d.qty||''):'';$('fEta').value=one?(d.eta||(r.e&&r.e>=todayStr()?r.e:'')):'';
   $('fEta').min=todayStr();$('fNote').value=one?(d.note||''):'';
   $('fBy').value=(AUTH&&AUTH.name)||''
-  $('dDel').style.display=one&&d.s==='po'?'':'none';$('dErr').textContent='';$('ov').classList.add('on');
+  $('dDel').style.display=one&&(d.s==='po'||d.s==='hold')?'':'none';$('dErr').textContent='';$('ov').classList.add('on');
 }
+function stSync(){const o=$('stBox').style.display!=='none'&&$('fSt').value!=='ordered';$('poBox').style.display=o?'none':''}
+$('fSt').onchange=stSync;
 $('dCancel').onclick=()=>$('ov').classList.remove('on');
 $('dSave').onclick=async()=>{
   const eta=$('fEta').value,by=$('fBy').value.trim();
-  if(!eta){$('dErr').textContent='กรุณาระบุกำหนดวันสินค้าเข้า';return}
-  if(!by){$('dErr').textContent='กรุณาระบุชื่อ/แผนกผู้ยืนยัน';return}
+  const hold=$('stBox').style.display!=='none'&&$('fSt').value!=='ordered';
+  if(!hold&&!eta){$('dErr').textContent='กรุณาระบุกำหนดวันสินค้าเข้า';return}
+  if(hold&&!$('fNote').value.trim()){$('dErr').textContent='กรุณาใส่หมายเหตุสั้นๆ (เหตุผล / ผู้ขายแจ้งว่าอะไร)';return}
+  if(!by){$('dErr').textContent='กรุณาระบุชื่อ/แผนกผู้บันทึก';return}
   try{localStorage.setItem('sa_by',by)}catch(e){}
   $('dSave').disabled=true;$('dErr').textContent='กำลังบันทึก…';
   const ts=new Date().toISOString(),one=dlgKeys.length===1;
   try{
     const map={};
     for(const k of dlgKeys){
-      const o=docs[k]||{};const h=(o.h||[]).slice(-9);h.push({eta,by,ts});
+      const o=docs[k]||{};
+      if(hold){map[k]={...o,s:'hold',why:$('fSt').value,po:'',qty:0,eta:eta||'',by,note:$('fNote').value.trim(),ts};continue}
+      const h=(o.h||[]).slice(-9);h.push({eta,by,ts});
       map[k]={...o,s:'po',po:$('fPo').value.trim(),qty:one?(+$('fQty').value||0):(o.qty||0),eta,by,note:$('fNote').value.trim(),ts,h};
     }
     for(let i=0,ks=Object.keys(map);i<ks.length;i+=100){const part={};ks.slice(i,i+100).forEach(k=>part[k]=map[k]);await saveMany(part)}
@@ -710,10 +719,10 @@ function ovRender(){
   let out=0,low=0,ok=0;top.forEach(r=>{if(r.a<=0)out++;else if(r.q>0&&cover(r)<=th)low++;else ok++});
   const pct=top.length?Math.round(ok/top.length*100):0;
   // states per dept (Top1000 or all based on checkbox)
-  const sc={need:0,wait:0,conf:0,over:0,rec:0};const dd={};DL.forEach(k=>dd[k]={need:0,wait:0,over:0});
+  const sc={need:0,wait:0,hold:0,conf:0,over:0,rec:0};const dd={};DL.forEach(k=>dd[k]={need:0,wait:0,over:0});
   baseRows().forEach(r=>{const l=lvlOf(r),s=stateOf(r,l);if(sc[s]!=null)sc[s]++;if(dd[dept(r)]&&dd[dept(r)][s]!=null)dd[dept(r)][s]++});
   const stot=Object.values(sc).reduce((a,b)=>a+b,0)||1;
-  const SC=[['need','ต้องเปิด PO','#d6453d'],['wait','ไม่พบวันที่ใน PO','#f08a5d'],['conf','มี PO รอของเข้า','#6c7bf0'],['over','เลยกำหนดวันเข้า','#a32b25'],['rec','สต็อกกลับมา รอปิดงาน','#2e9e62']];
+  const SC=[['need','ต้องเปิด PO','#d6453d'],['wait','ไม่พบวันที่ใน PO','#f08a5d'],['hold','แผนกบันทึกสถานะแล้ว','#8b5cf6'],['conf','มี PO รอของเข้า','#6c7bf0'],['over','เลยกำหนดวันเข้า','#a32b25'],['rec','สต็อกกลับมา รอปิดงาน','#2e9e62']];
   // sold-last buckets for out-of-stock top1000
   const B=[[1,'เมื่อวาน'],[3,'≤3 วัน'],[7,'≤7 วัน'],[14,'≤14 วัน'],[30,'≤30 วัน']];const bc=B.map(()=>0);
   top.filter(r=>r.a<=0).forEach(r=>{const i=B.findIndex(b=>b[0]===(r.ls||99));if(i>=0)bc[i]++});
