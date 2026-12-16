@@ -194,7 +194,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nm{font-weight:500}.sm{font-size:12px;color:var(--mut)}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;white-space:nowrap}
 .p-out{background:var(--redb);color:var(--red)}.p-low{background:var(--yelb);color:var(--yel)}.p-top{background:var(--blub);color:var(--blu);margin-right:4px}
-.p-need{background:var(--redb);color:var(--red)}.p-wait{background:var(--orgb);color:var(--org)}.p-conf{background:var(--blub);color:var(--blu)}.p-hold{background:#ede9fe;color:#6d28d9}.p-over{background:var(--red);color:#fff}.p-rec,.p-closed{background:var(--grnb);color:var(--grn)}
+.p-need{background:var(--redb);color:var(--red)}.p-wait{background:var(--orgb);color:var(--org)}.p-conf{background:var(--blub);color:var(--blu)}.p-stale{background:#fee2e2;color:#b91c1c;font-weight:700}.p-hold{background:#ede9fe;color:#6d28d9}.p-over{background:var(--red);color:#fff}.p-rec,.p-closed{background:var(--grnb);color:var(--grn)}
 .stbtn{background:none;border:none;font-size:16px;padding:0 4px;color:var(--mut)}.stbtn.on{color:#e0a800}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .acts button{padding:3px 9px;font-size:12px}
@@ -324,6 +324,7 @@ const D_=()=>Math.max(1,+$('thr').value||7);
 const cover=r=>r.a<=0?0:(r.q>0?r.a/(r.q/(META.days||30)):Infinity);
 const LSL=n=>n===1?'เมื่อวาน':n===3?'≤ 3 วัน':n===7?'≤ 7 วัน':n===14?'≤ 14 วัน':n===30?'≤ 30 วัน':'ไม่มียอดขายเกิน 30 วัน';
 const LBL={90:'ขายล่าสุด 31–90 วัน',180:'ขายล่าสุด 91–180 วัน',365:'ขายล่าสุด 181–365 วัน',999:'เกิน 1 ปี / ไม่เคยขาย'};
+const LSH=r=>{const dd=r.lsd?-dayDiff(r.lsd):((r.ls||99)<99?(r.ls||99):99);const t=esc((!r.lsd&&(r.ls||99)>=99&&!LBL[r.lb])?'ไม่ขาย >30 วัน':LSX(r));return dd>30?`<span class="pill p-stale" title="ไม่มียอดขายเกิน 30 วัน">⚠ ${t}</span>`:t};
 const LSX=r=>{if(r.lsd){const n=-dayDiff(r.lsd);return fmtD(r.lsd)+(n>0?' ('+n+' วันก่อน)':'')}const l=r.ls||99;if(l<99)return LSL(l);return LBL[r.lb]||LSL(99)};
 function lvlOf(r){
   if(!(r.q>0)&&!$('nosale').checked)return'';
@@ -385,7 +386,7 @@ function render(){
     <td class="n"><b>${fmt(r.a)}</b> <span class="sm">${esc(r.u)}</span></td>
     <td class="n">${r.q>0?(r.a<=0?'0 วัน':Number.isFinite(c)?fmt(c)+' วัน':'-'):'<span class="sm">ไม่มียอดขาย</span>'}</td>
     <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td>
-    <td class="sm" style="white-space:nowrap">${r.ls===1&&!r.lsd?'<b style="color:#15803d">เมื่อวาน</b>':esc(LSX(r))}</td>
+    <td class="sm" style="white-space:nowrap">${r.ls===1&&!r.lsd?'<b style="color:#15803d">เมื่อวาน</b>':LSH(r)}</td>
     <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
     <td><span class="pill p-${s}">${STL[s]}</span></td><td>${info}${poTag(r,d)}</td><td><div class="acts">${act}</div></td></tr>`;}).join(''):`<tr><td colspan="13" class="empty">ไม่มีรายการในแท็บนี้ 🎉</td></tr>`;
   $('more').innerHTML=list.length>lim?`<button id="btnMore">แสดงเพิ่ม (เหลืออีก ${(list.length-lim).toLocaleString('th-TH')})</button>`:'';
@@ -515,7 +516,7 @@ function gRender(){
   <td><div>${esc(r.sn)}</div><div class="sm">${esc(r.sc)}</div></td><td>${esc(dept(r))}</td>
   <td class="n"><b>${fmt(r.o)}</b> <span class="sm">${esc(r.u)}</span></td><td class="n">${fmt(r.a)}</td>
   <td class="n">${r.w?fmt(r.w):'-'}</td><td class="n"><b>${r.w?Math.round(r.o*r.w).toLocaleString('th-TH'):'-'}</b></td>
-  <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSX(r))}</td>
+  <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${LSH(r)}</td>
   <td class="n">${r.p?fmt(r.p):'-'}</td></tr>`).join('')||'<tr><td colspan="10" class="sm" style="padding:20px;text-align:center">ไม่มีรายการ</td></tr>';
   $('gMore').innerHTML=glist.length>glim?`<button id="gMoreB">แสดงเพิ่ม (เหลือ ${(glist.length-glim).toLocaleString('th-TH')})</button>`:'';
   const b=$('gMoreB');if(b)b.onclick=()=>{glim+=200;gRender()};
@@ -610,7 +611,7 @@ function kRender(){
     <td class="n">${r.ip>0?`<b style="color:var(--red)">${baht(r.ip)}</b><div class="sm">โปรโมชั่น</div>`:'-'}</td>
     <td class="n">${fmt(r.o)} <span class="sm">${esc(r.u)}</span></td><td class="n"><b>${fmt(r.a)}</b></td>
     <td class="n">${r.q>0?(r.a<=0?'0 วัน':Number.isFinite(c)?fmt(c)+' วัน':'-'):'<span class="sm">ไม่มียอดขาย</span>'}</td>
-    <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${esc(LSX(r))}</td>
+    <td class="n">${r.m?Math.round(r.m).toLocaleString('th-TH'):'-'}</td><td class="sm" style="white-space:nowrap">${LSH(r)}</td>
     <td class="n">${r.p?fmt(r.p):'-'}</td><td class="n">${r.d?fmt(r.d):'-'}</td>
     <td><span class="pill ${l==='out'?'p-out':l==='low'?'p-low':'p-closed'}">${l==='out'?'หมด':l==='low'?'ใกล้หมด':'ปกติ'}</span></td>
     <td class="sm">${d.s==='po'&&d.eta?`<b>${fmtD(d.eta)}</b><div>${esc(d.po||'')}</div>`:(r.e?`<b>${fmtD(r.e)}</b><div>${esc(r.pn||'')} (PO)</div>`:(r.ch?'<span class="sm">สั่งผ่านลังแม่</span>':'-'))}${d.s==='po'&&r.e&&r.e!==d.eta?`<div><span class="pill p-over">PO ${fmtD(r.e)}</span></div>`:''}</td></tr>`}).join('')||'<tr><td colspan="14" class="sm" style="padding:20px;text-align:center">ไม่พบสินค้า</td></tr>';
