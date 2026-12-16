@@ -273,6 +273,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
 .ov.on{display:flex}
 .dlg{background:var(--card);border-radius:12px;padding:20px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
+.stk{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.stk div{background:var(--bg,#f5f5fb);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:12px;color:var(--mut)}.stk b{display:block;font-size:18px;color:var(--ink)}
+.stt{width:100%;min-width:0!important;border-collapse:collapse;font-size:12.5px;margin-top:6px}.stt th{position:sticky;top:0;background:var(--card);text-align:left;color:var(--mut);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line)}.stt td{padding:5px 6px;border-bottom:1px solid var(--line)}.stt td.n,.stt th.n{text-align:right}
+.stw{max-height:42vh;overflow:auto}@media(max-width:560px){.stt th:nth-child(6),.stt td:nth-child(6),.stt th:nth-child(3),.stt td:nth-child(3){display:none}.stt{font-size:12px}.stt th,.stt td{padding:5px 3px}}.dbar{display:flex;align-items:center;gap:8px;font-size:12px;margin:2px 0}.dbar i{display:block;height:10px;background:#6c7bf0;border-radius:5px}.dbar span:first-child{width:74px;color:var(--mut)}
 .ov2{z-index:20}.ov3{z-index:30}.ov4{z-index:40;background:rgba(15,23,42,.55)}
 .trk{background:var(--card);border-radius:16px;padding:22px 28px 18px;text-align:center;min-width:250px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .trk .road{position:relative;height:54px;overflow:hidden;border-bottom:3px dashed var(--line);margin-bottom:12px}
@@ -302,7 +305,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <label>เปลี่ยนรหัสผ่าน — รหัสเดิม<input id="aOld" type="password" autocomplete="current-password"></label>
 <label>รหัสใหม่ (อย่างน้อย 6 ตัว)<input id="aNew" type="password" autocomplete="new-password"></label>
 <div class="err" id="aErr"></div>
-<div id="aAdm" style="display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:8px"><div class="uhd"><b>จัดการผู้ใช้ (ผู้ดูแล)</b><button class="pri" id="uAdd">＋ เพิ่มผู้ใช้</button></div><div id="aUsers" class="ulist"></div></div>
+<div id="aAdm" style="display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:8px"><div class="uhd"><b>จัดการผู้ใช้ (ผู้ดูแล)</b><span><button id="uStat">📈 สถิติการใช้งาน</button> <button class="pri" id="uAdd">＋ เพิ่มผู้ใช้</button></span></div><div id="aUsers" class="ulist"></div></div>
 <div class="ft"><button class="lnk" id="aOut">ออกจากระบบ</button><button id="aClose">ปิด</button><button class="pri" id="aSave">เปลี่ยนรหัสผ่าน</button></div></div></div>
 <div class="ov ov2" id="ovU"><div class="dlg">
   <h2 id="uTitle">เพิ่มผู้ใช้</h2><div class="sm" id="uSub"></div>
@@ -314,6 +317,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="err" id="uErr"></div>
   <div class="ft"><button id="uCancel">ยกเลิก</button><button class="pri" id="uS">บันทึก</button></div>
 </div></div>
+<div class="ov ov2" id="ovS"><div class="dlg" style="max-width:640px"><div class="uhd"><h2 style="margin:0">📈 สถิติการใช้งาน</h2><select id="stD" style="width:auto"><option value="7">7 วัน</option><option value="14" selected>14 วัน</option><option value="30">30 วัน</option></select></div><div class="sm" id="stNote"></div><div id="stBody" style="margin-top:8px"></div><div class="ft"><button id="stClose">ปิด</button></div></div></div>
 <div class="ov ov3" id="ovC"><div class="dlg" style="max-width:380px"><h2 id="cT"></h2><div id="cM" style="margin-top:6px;font-size:14px;line-height:1.5"></div><div class="ft"><button id="cNo">ยกเลิก</button><button class="pri" id="cYes">ยืนยัน</button></div></div></div>
 <div class="ov ov4" id="ovT"><div class="trk"><div class="road"><span class="truck">🚚</span></div><div class="tx">กำลังบันทึกข้อมูล…</div><div class="sm">กรุณารอสักครู่ ห้ามปิดหน้านี้</div></div></div>
 <div class="ov" id="ov"><div class="dlg">
@@ -740,7 +744,7 @@ $('nChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;NV=c.data
 $('nCopy').onclick=async()=>{const head=['SKU','ชื่อสินค้า','Buyer','กลุ่ม','Aging(วัน)','ราคาเดิม','ลดลง(฿)','ลด%','ราคาใหม่','ราคาแผน MD','สต็อกเหลือ','ขายระบายแล้ว(ชิ้น)','ขายระบายแล้ว(฿)','ยอดที่ต้องขายอีก(฿)','ระบายแล้ว%','สถานะ','แนวทาง','ขายล่าสุด','PO เข้า'];
   const txt=[head.join('\t'),...nlist.slice(0,5000).map(r=>[r.k,r.n,r.bd,r.sd,r.ag,r.pr,r.dc,Math.round(r.dp*1000)/10,r.ps,r.md||'',r.live,r.sold,Math.round(r.sAmt),Math.round(r.rem),Math.round(r.clr*1000)/10,NSL[r.lst],NAL[r.ac]||'',r.ls||'',r.m&&r.m.e||''].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(txt);$('nCnt').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('nCnt').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้'}};
-function setView(v){$('vSum').style.display=v==='S'?'':'none';$('vAlert').style.display=v==='A'?'':'none';$('vAging').style.display=v==='G'?'':'none';$('vIn').style.display=v==='E'?'':'none';$('vStk').style.display=v==='K'?'':'none';$('vNb').style.display=v==='N'?'':'none';['S','A','G','E','K','N'].forEach(x=>$('vb'+x).classList.toggle('on',v===x));try{location.hash=v}catch(e){}if(v==='N')nLoad();else if(v==='G')gRender();else if(v==='E')eRender();else if(v==='K')kRender();else render();window.scrollTo(0,0)}
+function setView(v){$('vSum').style.display=v==='S'?'':'none';$('vAlert').style.display=v==='A'?'':'none';$('vAging').style.display=v==='G'?'':'none';$('vIn').style.display=v==='E'?'':'none';$('vStk').style.display=v==='K'?'':'none';$('vNb').style.display=v==='N'?'':'none';['S','A','G','E','K','N'].forEach(x=>$('vb'+x).classList.toggle('on',v===x));try{location.hash=v}catch(e){}usePing('tab',VN[v]);if(v==='N')nLoad();else if(v==='G')gRender();else if(v==='E')eRender();else if(v==='K')kRender();else render();window.scrollTo(0,0)}
 $('vbS').onclick=()=>setView('S');$('vbA').onclick=()=>setView('A');$('vbG').onclick=()=>setView('G');$('vbE').onclick=()=>setView('E');$('vbK').onclick=()=>setView('K');$('vbN').onclick=()=>setView('N');
 
 /* ---------- Overview cards ---------- */
@@ -834,7 +838,7 @@ async function loadAll(quiet){
 }
 async function refreshAlerts(){if(!AUTH||document.hidden)return;try{docs=(await api('alerts')).alerts||{};render()}catch(e){}}
 function enter(a){AUTH=a;document.body.classList.toggle('ro',a.role==='viewer');$('lg').classList.remove('on');$('who').textContent=a.name;
-  loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G'||h==='E'||h==='K'||h==='N')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
+  usePing('open','');loadAll().then(()=>{const h=(location.hash||'').slice(1);if(h==='A'||h==='G'||h==='E'||h==='K'||h==='N')setView(h)}).catch(e=>{$('banner').style.display='block';$('banner').textContent='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)})}
 $('lgF').onsubmit=async ev=>{ev.preventDefault();$('lgB').disabled=true;$('lgE').textContent='';
   try{const u=$('lgU').value.trim(),h=await chash(u,$('lgP').value);
     const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',username:u,hash:h})})).json();
@@ -849,6 +853,27 @@ const RL=r=>r==='admin'?'ผู้ดูแล':r==='viewer'?'Viewer (ดูอ�
 function renderUsers(){$('aUsers').innerHTML=USERS.map((u,i)=>`<div class="urow ${u.disabled?'off':''}"><div class="ui"><b>${esc(u.name||u.u)}${u.disabled?' <i>(ปิดใช้งาน)</i>':''}</b><span>${esc(u.u)} · ${RL(u.role)}</span></div><button data-ue="${i}">แก้ไข</button>${AUTH&&u.u===AUTH.u?'':`<button class="${u.disabled?'':'dng'}" data-ud="${i}">${u.disabled?'เปิดใช้งาน':'ปิดใช้งาน'}</button>`}</div>`).join('')}
 async function loadUsers(){try{const r=await api('users');USERS=r.users;renderUsers()}catch(e){}}
 function askC(t,m,ok){return new Promise(res=>{$('cT').textContent=t;$('cM').innerHTML=m;$('cYes').textContent=ok||'ยืนยัน';$('ovC').classList.add('on');const d=v=>{$('ovC').classList.remove('on');$('cYes').onclick=$('cNo').onclick=null;res(v)};$('cYes').onclick=()=>d(true);$('cNo').onclick=()=>d(false)})}
+let lastPing=0;
+function usePing(kind,tab){try{if(!AUTH)return;lastPing=Date.now();rawApi('ping',{kind,tab:tab||''}).catch(()=>{})}catch(e){}}
+const VN={S:'สรุป',A:'แจ้งเตือน',G:'ค้างสต๊อก',E:'ของเข้า',K:'เช็คสต๊อก',N:'ระบาย'};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AUTH&&Date.now()-lastPing>1800000)usePing('open','')});
+const rel=iso=>{if(!iso)return'<span style="color:#b91c1c">ไม่เคยใช้</span>';const t=new Date(iso),n=new Date(),dd=Math.floor((new Date(n.toDateString())-new Date(t.toDateString()))/864e5),hm=t.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});return dd<=0?'วันนี้ '+hm:dd===1?'เมื่อวาน '+hm:dd+' วันก่อน'};
+async function loadStats(){
+  const d=+$('stD').value;$('stBody').innerHTML='<div class="sm">กำลังโหลด…</div>';
+  try{
+    const r=await api('stats',{days:d});
+    const act=r.users.filter(u=>u.login+u.open+u.tab+u.save>0),all=r.users.filter(u=>!u.disabled);
+    const today=r.daily.length&&r.daily[r.daily.length-1].d===new Date().toLocaleDateString('sv-SE')?r.daily[r.daily.length-1].users:0;
+    $('stNote').textContent=r.trackSince?'นับการเปิดหน้า/แท็บตั้งแต่ '+new Date(r.trackSince).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' · ก่อนหน้านั้นนับเฉพาะการเข้าสู่ระบบและการบันทึก':'ตอนนี้นับเฉพาะการเข้าสู่ระบบและการบันทึก (การเปิดหน้า/แท็บจะเริ่มนับเมื่อมีผู้ใช้เวอร์ชันใหม่)';
+    const rows=r.users.filter(u=>!u.disabled||u.login+u.open+u.tab+u.save>0).sort((a,b)=>(b.login+b.open+b.tab+b.save)-(a.login+a.open+a.tab+a.save)||String(b.last).localeCompare(String(a.last)));
+    const top=u=>{const e=Object.entries(u.tabs).sort((a,b)=>b[1]-a[1])[0];return e?esc(e[0])+' ('+e[1]+')':'-'};
+    const mx=Math.max(1,...r.daily.map(x=>x.users));
+    $('stBody').innerHTML=`<div class="stk"><div><b>${act.filter(u=>!u.disabled).length}/${all.length}</b>ผู้ใช้ที่เข้าใช้ใน ${d} วัน</div><div><b>${today}</b>ใช้งานวันนี้</div><div><b>${rows.reduce((a,u)=>a+u.login+u.open,0)}</b>ครั้งที่เข้าใช้</div><div><b>${rows.reduce((a,u)=>a+u.save,0)}</b>ครั้งที่บันทึกข้อมูล</div></div>
+<div class="stw"><table class="stt"><thead><tr><th>ผู้ใช้</th><th class="n">เข้าใช้</th><th class="n">เปิดหน้า</th><th class="n">บันทึก</th><th>ใช้ล่าสุด</th><th>หน้าที่ใช้บ่อย</th></tr></thead><tbody>${rows.map(u=>{const z=u.login+u.open+u.tab+u.save===0;return`<tr${u.disabled?' style="opacity:.5"':''}><td><b>${esc(u.name||u.u)}</b><div class="sm">${esc(u.u)}${u.fail?' · รหัสผิด '+u.fail:''}</div></td><td class="n">${u.login+u.open}</td><td class="n">${u.tab}</td><td class="n">${u.save}</td><td>${z&&u.last?'<span style="color:#b91c1c">ไม่ใช้ใน '+d+' วัน</span><div class="sm">'+rel(u.last)+'</div>':rel(u.last)}</td><td>${top(u)}</td></tr>`}).join('')}</tbody></table></div>
+<div style="margin-top:10px"><b style="font-size:13px">ผู้ใช้งานรายวัน</b>${r.daily.slice(-d).reverse().map(x=>`<div class="dbar"><span>${new Date(x.d).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}</span><i style="width:${Math.round(x.users/mx*160)+4}px"></i><span style="color:var(--ink)">${x.users} คน</span></div>`).join('')||'<div class="sm">ยังไม่มีข้อมูล</div>'}</div>`;
+  }catch(e){$('stBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
+}
+$('uStat').onclick=()=>{$('ovS').classList.add('on');loadStats()};$('stD').onchange=loadStats;$('stClose').onclick=()=>$('ovS').classList.remove('on');
 let uEdit=null;
 function openUser(i){
   uEdit=i==null?null:USERS[i];const e=uEdit;
