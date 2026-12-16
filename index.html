@@ -309,7 +309,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*10)/10).toLocaleString('th-TH');
-const TABS=[['all','ทั้งหมดที่ต้องดำเนินการ',''],['need','ต้องเปิด PO','t-need'],['wait','มี PO ในระบบ รอกำหนดวันเข้า','t-wait'],['conf','ยืนยันแล้ว รอของเข้า','t-conf'],['over','เลยกำหนดวันเข้า','t-over'],['rec','สต็อกกลับมาแล้ว รอปิดงาน','t-rec'],['closed','ปิดงานแล้ว','t-closed']];
+const TABS=[['all','ทั้งหมดที่ต้องดำเนินการ',''],['need','ต้องเปิด PO','t-need'],['wait','มียอดสั่ง/โอนเข้า แต่ไม่พบวันที่ใน PO','t-wait'],['conf','มี PO รอของเข้า','t-conf'],['over','เลยกำหนดวันเข้า','t-over'],['rec','สต็อกกลับมาแล้ว รอปิดงาน','t-rec'],['closed','ปิดงานแล้ว','t-closed']];
 const STL={need:'ต้องเปิด PO',wait:'รอกำหนดวันเข้า',conf:'ยืนยันแล้ว',over:'เลยกำหนด',rec:'สต็อกกลับมา',closed:'ปิดงานแล้ว'};
 const DEPT={'10':'Fresh 1','20':'Fresh 2','30':'Dry 1','40':'Dry 2','50':'Dry 3','60':'Non-Food'};
 const DL=['Fresh 1','Fresh 2','Dry 1','Dry 2','Dry 3','Non-Food','อื่นๆ'];
@@ -333,6 +333,7 @@ function stateOf(r,l){
   if(d&&d.s==='closed'&&!l)return'closed';
   if(d&&d.s==='po'){if(!l)return'rec';return d.eta&&d.eta<todayStr()?'over':'conf';}
   if(!l)return'ok';
+  if(r.e)return r.e<todayStr()?'over':'conf';
   return inc?'wait':'need';
 }
 function baseRows(){
@@ -366,7 +367,7 @@ function render(){
   const rows=list.slice(0,lim);
   $('tb').innerHTML=rows.length?rows.map(({r,l,s})=>{
     const d=docs[r.k]||{},c=cover(r);
-    const info=d.s==='po'?`<div>${esc(d.po||'ไม่ระบุเลข PO')}${d.qty?' · '+fmt(d.qty)+' '+esc(r.u):''}</div><div><b>เข้า ${fmtD(d.eta)}</b>${(d.h&&d.h.length>1)?` <span class="sm">(เลื่อน ${d.h.length-1} ครั้ง)</span>`:''}</div><div class="sm">${esc(d.by||'')}${d.note?' · '+esc(d.note):''}</div>`:(s==='closed'?`<div class="sm">ปิดโดย ${esc(d.by||'')}</div>`:'');
+    const info=d.s==='po'?`<div>${esc(d.po||'ไม่ระบุเลข PO')}${d.qty?' · '+fmt(d.qty)+' '+esc(r.u):''}</div><div><b>เข้า ${fmtD(d.eta)}</b>${(d.h&&d.h.length>1)?` <span class="sm">(เลื่อน ${d.h.length-1} ครั้ง)</span>`:''}</div><div class="sm">${esc(d.by||'')}${d.note?' · '+esc(d.note):''}</div>`:(s==='closed'?`<div class="sm">ปิดโดย ${esc(d.by||'')}</div>`:(r.e?`<div>${esc(r.pn||'')}${r.pq?' · '+fmt(r.pq)+' '+esc(r.u):''}</div><div><b>เข้า ${fmtD(r.e)}</b></div><div class="sm">PO จากระบบ CHGMerch</div>`:''));
     let act='';
     if(s==='need'||s==='wait')act=`<button class="pri" data-a="po" data-k="${esc(r.k)}">ยืนยัน PO / วันเข้า</button>`;
     else if(s==='conf'||s==='over')act=`<button data-a="po" data-k="${esc(r.k)}">เลื่อนวันเข้า</button><button data-a="close" data-k="${esc(r.k)}">รับของแล้ว</button>`;
@@ -405,7 +406,7 @@ async function remove(k){delete docs[k];await api('remove',{sku:k})}
 /* ---------- dialog ---------- */
 function openDlg(keys){
   dlgKeys=keys;const one=keys.length===1,r=DATA.find(x=>x.k===keys[0]),d=docs[keys[0]]||{};
-  $('dTitle').textContent=one?(d.s==='po'?'แก้ไข / เลื่อนวันเข้า':'ยืนยันเปิด PO'):`ยืนยัน PO ${keys.length} รายการ`;
+  $('dTitle').textContent=one?((d.s==='po'||r.e)?'แก้ไข / เลื่อนวันเข้า':'ยืนยันเปิด PO'):`ยืนยัน PO ${keys.length} รายการ`;
   $('dSub').textContent=one?`${r.k} · ${r.n}`:'ใช้เลข PO และวันเข้าเดียวกันกับทุกรายการที่เลือก';
   $('qtyBox').style.display=one?'':'none';
   $('fPo').value=one?(d.po||r.pn||''):'';$('fQty').value=one?(d.qty||''):'';$('fEta').value=one?(d.eta||(r.e&&r.e>=todayStr()?r.e:'')):'';
@@ -712,7 +713,7 @@ function ovRender(){
   const sc={need:0,wait:0,conf:0,over:0,rec:0};const dd={};DL.forEach(k=>dd[k]={need:0,wait:0,over:0});
   baseRows().forEach(r=>{const l=lvlOf(r),s=stateOf(r,l);if(sc[s]!=null)sc[s]++;if(dd[dept(r)]&&dd[dept(r)][s]!=null)dd[dept(r)][s]++});
   const stot=Object.values(sc).reduce((a,b)=>a+b,0)||1;
-  const SC=[['need','ต้องเปิด PO','#d6453d'],['wait','รอกำหนดวันเข้า','#f08a5d'],['conf','ยืนยันแล้ว รอของเข้า','#6c7bf0'],['over','เลยกำหนดวันเข้า','#a32b25'],['rec','สต็อกกลับมา รอปิดงาน','#2e9e62']];
+  const SC=[['need','ต้องเปิด PO','#d6453d'],['wait','ไม่พบวันที่ใน PO','#f08a5d'],['conf','มี PO รอของเข้า','#6c7bf0'],['over','เลยกำหนดวันเข้า','#a32b25'],['rec','สต็อกกลับมา รอปิดงาน','#2e9e62']];
   // sold-last buckets for out-of-stock top1000
   const B=[[1,'เมื่อวาน'],[3,'≤3 วัน'],[7,'≤7 วัน'],[14,'≤14 วัน'],[30,'≤30 วัน']];const bc=B.map(()=>0);
   top.filter(r=>r.a<=0).forEach(r=>{const i=B.findIndex(b=>b[0]===(r.ls||99));if(i>=0)bc[i]++});
